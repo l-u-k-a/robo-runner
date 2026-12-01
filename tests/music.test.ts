@@ -21,9 +21,26 @@ describe("music tracks", () => {
     expect(TRACKS.title).toBeDefined();
   });
 
-  it("the title screen has its own 8-bar track", () => {
-    expect(TRACKS.title.lead).toHaveLength(8);
-    expect(TRACKS.title.lead).not.toEqual(TRACKS.temple.lead);
+  it("both title tunes are 16 bars and differ from every level track", () => {
+    for (const name of ["title", "title2"]) {
+      expect(TRACKS[name].lead, name).toHaveLength(16);
+      expect(TRACKS[name].lead).not.toEqual(TRACKS.temple.lead);
+    }
+    expect(TRACKS.title2.lead).not.toEqual(TRACKS.title.lead);
+  });
+  it("a second voice has the same bar count and valid steps", () => {
+    const withVoice = Object.entries(TRACKS).filter(([, t]) => t.lead2);
+    expect(withVoice.map(([n]) => n)).toEqual(expect.arrayContaining(["title", "title2", "tbilisoba"]));
+    for (const [name, t] of withVoice) {
+      expect(t.lead2, name).toHaveLength(t.lead.length);
+      for (const bar of t.lead2!) {
+        expect(bar, name).toHaveLength(16);
+        expect(bar, name).toMatch(/^[.0-9a-f]+$/);
+      }
+    }
+  });
+  it("the new themes have their own tracks", () => {
+    for (const n of ["space", "crystal", "dojo", "candy", "tbilisoba"]) expect(TRACKS[n], n).toBeDefined();
   });
 
   it("degreeToSemitone wraps into higher octaves", () => {

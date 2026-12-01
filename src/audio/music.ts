@@ -118,6 +118,18 @@ export class Music {
           0.025,
         );
     }
+    // second voice (harmony or arpeggio)
+    const ch2 = t.lead2?.[bar][s];
+    if (ch2 && ch2 !== ".") {
+      const semi2 = degreeToSemitone(t.scale, parseInt(ch2, 16));
+      this.note(
+        t.lead2Wave ?? "triangle",
+        midiToHz(t.root + 12 + semi2),
+        when,
+        stepDur * (t.lead2Len ?? 2) * 0.9,
+        t.lead2Vol ?? 0.04,
+      );
+    }
     // bass
     if (s % t.bassEvery === 0) {
       const semi = degreeToSemitone(t.scale, t.bass[bar]);
@@ -131,7 +143,13 @@ export class Music {
       );
     }
     // drums
-    this.drums(t.drums, s, when);
+    const last = bar === t.lead.length - 1;
+    if (t.fill && last && s >= 12) {
+      // a snare roll into the loop point, getting louder
+      this.snare(when, 0.06 + (s - 12) * 0.03);
+      if (s % 2 === 0) this.kick(when, 0.12);
+    } else this.drums(t.drums, s, when);
+    if (t.fill && bar === 0 && s === 0) this.noise(when, 0.6, 0.05, "highpass", 5000);
   }
 
   private drums(style: Track["drums"], s: number, when: number): void {

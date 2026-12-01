@@ -23,6 +23,10 @@ export interface DebugActions {
   setSfx(on: boolean): void;
   setMusic(on: boolean): void;
   levelNames: string[];
+  /** Every music track name, for the picker. */
+  trackNames: string[];
+  /** Plays this track whatever the screen (null = back to automatic). */
+  setTrack(name: string | null): void;
   /** Puts a tool in the hero's hand (debug). */
   giveTool(kind: ToolKind): void;
   currentLevel(): number;
@@ -107,6 +111,24 @@ export class DebugPanel {
       this.select.blur();
     });
     this.root.append(this.select);
+    const track = document.createElement("select");
+    track.setAttribute("aria-label", "Music track");
+    track.style.cssText = "width:100%;margin:0 0 6px;font:inherit";
+    const auto = document.createElement("option");
+    auto.value = "";
+    auto.textContent = "Music: automatic";
+    track.append(auto);
+    for (const n of actions.trackNames) {
+      const o = document.createElement("option");
+      o.value = n;
+      o.textContent = `Music: ${n}`;
+      track.append(o);
+    }
+    track.addEventListener("change", () => {
+      this.actions.setTrack(track.value || null);
+      track.blur();
+    });
+    this.root.append(track);
 
     const tools = document.createElement("select");
     tools.setAttribute("aria-label", "Give tool");
