@@ -275,6 +275,11 @@ const THEME_ORDER: Theme[] = [
   "sanctum",
   "sky",
   "matrix",
+  "space",
+  "crystal",
+  "dojo",
+  "candy",
+  "tbilisoba",
 ];
 
 const NAMES: Record<Theme, string[]> = {
@@ -297,6 +302,11 @@ const NAMES: Record<Theme, string[]> = {
   sanctum: ["Cog Chamber", "Clockwork Pit", "Gear Stairs", "Prime Engine"],
   sky: ["Cloud Bridge", "Wind Garden", "Floating Court", "Storm Deck"],
   matrix: ["Code Alley", "Green Static", "Mainframe Stairs", "Null Sector"],
+  space: ["Airlock Row", "Solar Deck", "Zero-G Hall", "Docking Ring"],
+  crystal: ["Geode Gallery", "Glimmer Shaft", "Prism Cavern", "Gem Vein"],
+  dojo: ["Blossom Court", "Paper Walls", "Lantern Walk", "Tatami Stairs"],
+  candy: ["Gumdrop Lane", "Sprinkle Steps", "Syrup Falls", "Cocoa Loft"],
+  tbilisoba: ["Balcony Lane", "Bath Square", "Lantern Market", "Cobble Stairs"],
 };
 
 /**

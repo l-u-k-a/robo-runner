@@ -2,21 +2,29 @@ export type Tile =
   "empty" | "ground" | "stone" | "ladder" | "rope" | "zipR" | "zipL";
 export type ToolKind =
   "shock" | "decoy" | "emp" | "boots" | "smoke" | "glue" | "bomb";
-export type Theme =
-  | "temple"
-  | "ruins"
-  | "fortress"
-  | "crypt"
-  | "sanctum"
-  | "jungle"
-  | "ice"
-  | "volcano"
-  | "atlantis"
-  | "desert"
-  | "cyber"
-  | "mansion"
-  | "sky"
-  | "matrix";
+/** Every theme, in the order the generated levels cycle through them. */
+export const THEMES = [
+  "temple",
+  "ruins",
+  "fortress",
+  "crypt",
+  "sanctum",
+  "jungle",
+  "ice",
+  "volcano",
+  "atlantis",
+  "desert",
+  "cyber",
+  "mansion",
+  "sky",
+  "matrix",
+  "space",
+  "crystal",
+  "dojo",
+  "candy",
+  "tbilisoba",
+] as const;
+export type Theme = (typeof THEMES)[number];
 
 export interface Pos {
   x: number;

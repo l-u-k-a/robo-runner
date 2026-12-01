@@ -1,5 +1,26 @@
 import { ROWS, TILE, VIEW_W } from "../game/config";
 import type { Theme } from "../game/types";
+import {
+  CRYPT_TORCHES,
+  FORTRESS_TORCHES,
+  ICE_CRYSTALS,
+  ICE_ICICLE_XS,
+  MANSION_CANDLES,
+  CRYSTAL_CLUSTERS,
+  CRYSTAL_HUES,
+  DOJO_LANTERNS,
+  DOJO_SUN,
+  SPACE_BEACONS,
+  SPACE_PLANET,
+  SPACE_STARS,
+  TBILISI_DOMES,
+  TBILISI_STARS,
+  TBILISI_SWAGS,
+  TBILISI_WINDOWS,
+  swagPoint,
+  SKY_TURBINES,
+  iceIcicleLength,
+} from "./scenery";
 import { rng } from "./sprites";
 
 type Ctx = CanvasRenderingContext2D;
@@ -79,10 +100,9 @@ function bricks(
   }
 }
 
-function torch(g: Ctx, x: number, y: number, t: number): void {
+/** The torch stick and a soft glow. The flame itself is drawn, flickering, by `ambient.ts`. */
+function torch(g: Ctx, x: number, y: number): void {
   rect(g, "#4a3220", x, y + 6, 3, 9);
-  rect(g, "#ff9a1f", x - 1, y + 1 + t, 5, 6);
-  rect(g, "#ffe066", x, y + 3 + t, 3, 3);
   g.globalAlpha = 0.12;
   rect(g, "#ffb347", x - 14, y - 12, 31, 31);
   g.globalAlpha = 1;
@@ -139,8 +159,8 @@ function fortress(g: Ctx): void {
   silhouette(g, "#1a1636", 220, 40, 50, 21);
   bricks(g, "#2c2748", "#1e1a36", 90, H);
   for (let x = 0; x < W; x += 28) rect(g, "#2c2748", x, 76, 16, 16);
-  for (let x = 60; x < W; x += 120) {
-    torch(g, x, 130, 0);
+  for (const { x } of FORTRESS_TORCHES) {
+    torch(g, x, 130);
     rect(g, "#7a1f17", x + 40, 100, 18, 50);
     rect(g, "#d4a017", x + 44, 112, 10, 10);
     rect(g, "#7a1f17", x + 40, 150, 6, 8);
@@ -166,7 +186,7 @@ function crypt(g: Ctx): void {
   g.globalAlpha = 0.18;
   rect(g, "#43ffb0", 0, H - 90, W, 90);
   g.globalAlpha = 1;
-  for (let x = 80; x < W; x += 150) torch(g, x, 180, 1);
+  for (const { x, y } of CRYPT_TORCHES) torch(g, x, y);
 }
 
 function sanctum(g: Ctx): void {
@@ -174,31 +194,7 @@ function sanctum(g: Ctx): void {
   const r = rng(77);
   for (let i = 0; i < 50; i++)
     rect(g, "#e8b8ff", Math.floor(r() * W), Math.floor(r() * H), 1, 1);
-  // gears
-  const gear = (cx: number, cy: number, rad: number, col: string): void => {
-    g.fillStyle = col;
-    for (let a = 0; a < 12; a++) {
-      const ang = (a / 12) * Math.PI * 2;
-      g.fillRect(
-        Math.round(cx + Math.cos(ang) * rad) - 3,
-        Math.round(cy + Math.sin(ang) * rad) - 3,
-        7,
-        7,
-      );
-    }
-    g.beginPath();
-    g.arc(cx, cy, rad - 2, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = "#1a0b3a";
-    g.beginPath();
-    g.arc(cx, cy, rad / 2.5, 0, Math.PI * 2);
-    g.fill();
-  };
-  gear(100, 120, 60, "#3a1a5a");
-  gear(210, 200, 36, "#4a2470");
-  gear(430, 110, 70, "#3a1a5a");
-  gear(520, 230, 40, "#4a2470");
-  gear(330, 270, 30, "#5a2a80");
+  // the cogs are drawn, turning, by ambient.ts
   for (let x = 30; x < W; x += 70)
     rect(g, "#b05cff", x, 300 - (x % 3) * 8, 2, 6);
   g.globalAlpha = 0.15;
@@ -291,19 +287,12 @@ function ice(g: Ctx): void {
   silhouette(g, "#bcd8ee", 240, 50, 55, 3);
   silhouette(g, "#7aa4c8", 290, 34, 38, 8);
   // crystals
-  for (const [x, h] of [
-    [70, 110],
-    [190, 80],
-    [360, 130],
-    [480, 90],
-    [550, 120],
-  ] as const) {
+  for (const [x, h] of ICE_CRYSTALS) {
     tri(g, "#9fe8ff", x, 320 - h, h, 14);
     tri(g, "#e8fdff", x - 4, 320 - h + 10, h - 10, 4);
   }
-  // icicles
-  for (let x = 6; x < W; x += 22)
-    tri(g, "#cfeaff", x, 0, 20 + ((x * 7) % 30), 6, true);
+  // icicles (they sparkle in ambient.ts)
+  for (const x of ICE_ICICLE_XS) tri(g, "#cfeaff", x, 0, iceIcicleLength(x), 6, true);
 }
 
 function volcano(g: Ctx): void {
@@ -372,7 +361,7 @@ function atlantis(g: Ctx): void {
         4,
       );
   }
-  // bubbles + fish
+  // bubbles
   g.strokeStyle = "#bff3ff";
   for (let i = 0; i < 26; i++) {
     g.beginPath();
@@ -385,14 +374,7 @@ function atlantis(g: Ctx): void {
     );
     g.stroke();
   }
-  for (const [x, y] of [
-    [90, 90],
-    [350, 60],
-    [470, 200],
-  ] as const) {
-    rect(g, "#ffb02a", x, y, 10, 4);
-    rect(g, "#ffb02a", x - 4, y - 2, 4, 8);
-  }
+  // the fish swim in ambient.ts
 }
 
 function desert(g: Ctx): void {
@@ -491,33 +473,14 @@ function mansion(g: Ctx): void {
     g.lineTo(W - 60 + i * 10, i * 18 + 10);
     g.stroke();
   }
-  // floating candles
-  const r = rng(71);
-  for (let i = 0; i < 8; i++) {
-    const x = 20 + Math.floor(r() * (W - 40));
-    const y = 120 + Math.floor(r() * 160);
-    rect(g, "#e8e0c0", x, y, 3, 8);
-    rect(g, "#ffb02a", x, y - 3, 3, 3);
-    g.globalAlpha = 0.14;
-    disc(g, "#ffb02a", x + 1, y, 14);
-    g.globalAlpha = 1;
-  }
+  // floating candles (the flames and their glow are animated in ambient.ts)
+  for (const { x, y } of MANSION_CANDLES) rect(g, "#e8e0c0", x, y, 3, 8);
 }
 
 function skyCitadel(g: Ctx): void {
   sky(g, "#3a9ae8", "#d8f0ff");
   disc(g, "#fffbd0", 500, 60, 26);
-  const r = rng(88);
-  // clouds
-  for (let i = 0; i < 9; i++) {
-    const x = Math.floor(r() * W);
-    const y = 30 + Math.floor(r() * 240);
-    g.globalAlpha = 0.85;
-    rect(g, "#fff", x, y, 60, 10);
-    rect(g, "#fff", x + 10, y - 6, 34, 8);
-    rect(g, "#fff", x + 20, y - 10, 20, 6);
-    g.globalAlpha = 1;
-  }
+  // the clouds drift in ambient.ts
   // floating islands
   for (const [x, y, w] of [
     [70, 150, 90],
@@ -530,11 +493,9 @@ function skyCitadel(g: Ctx): void {
     rect(g, "#e8dcc0", x + w / 2 - 8, y - 26, 16, 26); // little tower
     rect(g, "#d4a017", x + w / 2 - 10, y - 30, 20, 4);
   }
-  // wind turbines
-  for (const x of [190, 360, 560]) {
+  // wind turbine towers (the rotors spin in ambient.ts)
+  for (const x of SKY_TURBINES) {
     rect(g, "#e8eef5", x, 180, 3, 140);
-    rect(g, "#e8eef5", x - 22, 178, 46, 3);
-    rect(g, "#e8eef5", x, 156, 3, 46);
     rect(g, "#9aa7b5", x - 1, 177, 5, 5);
   }
   silhouette(g, "#a8d0ec", 320, 20, 40, 4);
@@ -591,6 +552,220 @@ function matrix(g: Ctx): void {
   g.globalAlpha = 1;
 }
 
+function space(g: Ctx): void {
+  sky(g, "#02030c", "#141450");
+  for (const { x, y } of SPACE_STARS) rect(g, y % 3 === 0 ? "#bcd0ff" : "#fff", x, y, 1, 1);
+  // the planet, banded, with a ring
+  const { x: px, y: py, r: pr } = SPACE_PLANET;
+  disc(g, "#2a5aa8", px, py, pr);
+  g.save();
+  g.beginPath();
+  g.arc(px, py, pr, 0, Math.PI * 2);
+  g.clip();
+  const bands = ["#3a78c8", "#2a5aa8", "#4a9ae0", "#2a4a90"];
+  for (let i = 0; i < 9; i++) rect(g, bands[i % 4], px - pr, py - pr + i * 12, pr * 2, 6);
+  rect(g, "#4aa05a", px - 30, py - 14, 22, 9);
+  rect(g, "#4aa05a", px + 6, py + 12, 28, 8);
+  // night side
+  g.globalAlpha = 0.45;
+  disc(g, "#02030c", px + 26, py + 10, pr);
+  g.globalAlpha = 1;
+  g.restore();
+  g.strokeStyle = "#b8a888";
+  g.lineWidth = 2;
+  g.beginPath();
+  g.ellipse(px, py + 6, pr + 20, 10, -0.25, Math.PI * 0.05, Math.PI * 0.95);
+  g.stroke();
+  g.lineWidth = 1;
+  disc(g, "#8a8a98", 90, 70, 14);
+  disc(g, "#6a6a78", 86, 66, 4);
+  // the station's truss and solar panels
+  rect(g, "#4a5266", 0, 196, W, 5);
+  rect(g, "#7d8794", 0, 196, W, 1);
+  for (let x = 12; x < W; x += 30) rect(g, "#3a4256", x, 196, 2, 12);
+  for (const x of [30, 210, 390]) {
+    for (let k = 0; k < 2; k++) {
+      const y = k === 0 ? 150 : 208;
+      rect(g, "#1a3a8a", x, y, 90, 34);
+      for (let i = 0; i <= 90; i += 10) rect(g, "#4a78d8", x + i, y, 1, 34);
+      for (let j = 0; j <= 34; j += 11) rect(g, "#4a78d8", x, y + j, 90, 1);
+      rect(g, "#7d8794", x + 44, k === 0 ? y + 34 : y - 12, 3, 12);
+    }
+  }
+  for (const { x, y } of SPACE_BEACONS) rect(g, "#2a2a36", x - 1, y - 1, 3, 3);
+}
+
+function crystal(g: Ctx): void {
+  sky(g, "#0e0820", "#2a1646");
+  silhouette(g, "#1a1034", 250, 30, 45, 61);
+  // stalactites
+  const r = rng(63);
+  for (let x = 6; x < W; x += 24) tri(g, "#1a1034", x, 0, 24 + Math.floor(r() * 40), 11, true);
+  // distant glowing veins
+  g.globalAlpha = 0.25;
+  for (let i = 0; i < 6; i++) rect(g, CRYSTAL_HUES[i % 3], 20 + i * 90, 40 + (i % 3) * 60, 60, 1);
+  g.globalAlpha = 1;
+  // crystal clusters
+  for (const c of CRYSTAL_CLUSTERS) {
+    const hue = CRYSTAL_HUES[c.hue];
+    const down = c.y === 0;
+    for (const [dx, k, w] of [[-9, 0.6, 7], [0, 1, 9], [9, 0.7, 7]] as const) {
+      const h = Math.round(c.h * k);
+      const y0 = down ? 0 : c.y - h;
+      tri(g, hue, c.x + dx, y0, h, w, down);
+      // lit facet
+      g.globalAlpha = 0.55;
+      tri(g, "#ffffff", c.x + dx - 2, down ? y0 : y0 + 4, Math.round(h * 0.6), 2, down);
+      g.globalAlpha = 1;
+    }
+  }
+  // a mine cart track in the haze
+  rect(g, "#3a2a1a", 0, 300, W, 2);
+  for (let x = 0; x < W; x += 16) rect(g, "#2a1a10", x, 302, 3, 6);
+}
+
+function dojo(g: Ctx): void {
+  sky(g, "#f4a0a8", "#5a3a6a");
+  const { x: sx, y: sy, r: sr } = DOJO_SUN;
+  disc(g, "#ffe8c0", sx, sy, sr);
+  disc(g, "#fff6e0", sx, sy, sr - 8);
+  // distant mountain with a snowy cap
+  tri(g, "#6a4a82", 140, 90, 160, 120);
+  tri(g, "#f4ecf4", 140, 90, 32, 24);
+  silhouette(g, "#4a3262", 270, 22, 50, 66);
+  // pagoda
+  const cx = 440;
+  for (let i = 0; i < 4; i++) {
+    const y = 96 + i * 38;
+    const w = 52 - i * 6;
+    rect(g, "#2a1a30", cx - w / 2 + 6, y + 12, w - 12, 26);
+    rect(g, "#8a1e24", cx - w / 2 + 6, y + 12, w - 12, 2);
+    tri(g, "#2a1a30", cx, y, 14, w / 2 + 6);
+    rect(g, "#2a1a30", cx - w / 2 - 6, y + 12, w + 12, 3);
+  }
+  rect(g, "#2a1a30", cx - 1, 70, 3, 28);
+  // torii gate
+  rect(g, "#c4301e", 40, 150, 6, 130);
+  rect(g, "#c4301e", 116, 150, 6, 130);
+  rect(g, "#c4301e", 30, 146, 102, 8);
+  rect(g, "#2a1a30", 30, 144, 102, 3);
+  rect(g, "#c4301e", 44, 164, 74, 4);
+  // cherry trees
+  for (const [x, y, s] of [[510, 190, 1], [20, 210, 0.8], [250, 230, 0.9]] as const) {
+    rect(g, "#3a2230", x - 3, y, 6, 110);
+    rect(g, "#3a2230", x - 18 * s, y + 20, 22 * s, 3);
+    const rr = rng(x);
+    for (let i = 0; i < 26; i++) {
+      const bx = x + (rr() - 0.5) * 90 * s;
+      const by = y - 6 + (rr() - 0.5) * 48 * s;
+      disc(g, rr() > 0.5 ? "#ffb4c8" : "#ff8fb0", bx, by, 5 + rr() * 6);
+    }
+  }
+  // paper lanterns on their poles (the glow is animated)
+  for (const { x, y } of DOJO_LANTERNS) {
+    rect(g, "#2a1a30", x, y - 40, 1, 40);
+    rect(g, "#c4301e", x - 5, y, 11, 14);
+    rect(g, "#ffd070", x - 3, y + 2, 7, 10);
+    rect(g, "#2a1a30", x - 5, y, 11, 1);
+    rect(g, "#2a1a30", x - 5, y + 13, 11, 1);
+  }
+}
+
+function candy(g: Ctx): void {
+  sky(g, "#ffd0e8", "#b8e8ff");
+  // ice-cream cone mountains
+  for (const [x, c] of [[90, "#f4c890"], [300, "#e8b878"], [500, "#f4c890"]] as const) {
+    tri(g, c, x, 150, 150, 36, true);
+    for (let i = 0; i < 150; i += 10) rect(g, "#c89858", x - 30 + Math.round(i * 0.2), 150 + i, 1, 1);
+    disc(g, "#ff9ac8", x, 148, 26);
+    disc(g, "#fff0f8", x - 8, 128, 16);
+    disc(g, "#ff4a6a", x + 4, 106, 5);
+  }
+  // gumdrop hills
+  const hills = ["#7fe0a0", "#ff9ac8", "#ffe070", "#9ac8ff"];
+  for (let i = 0; i < 9; i++) disc(g, hills[i % 4], 30 + i * 66, 290, 48 + (i % 3) * 8);
+  // lollipop trees
+  for (const [x, y, c, d] of [[170, 130, "#ff4a8a", "#fff"], [420, 160, "#4ac8ff", "#fff"], [30, 170, "#ffd040", "#fff"]] as const) {
+    rect(g, "#fff", x - 1, y, 3, 160);
+    disc(g, c, x, y, 20);
+    for (let a = 0; a < 3; a++) {
+      g.strokeStyle = d;
+      g.lineWidth = 3;
+      g.beginPath();
+      g.arc(x, y, 6 + a * 5, a, a + Math.PI * 1.4);
+      g.stroke();
+    }
+  }
+  // candy canes
+  for (const x of [250, 360, 540]) {
+    for (let y = 150; y < 320; y += 8) rect(g, (y / 8) % 2 ? "#ff3a5a" : "#ffffff", x, y, 8, 8);
+    g.strokeStyle = "#ff3a5a";
+    g.lineWidth = 8;
+    g.beginPath();
+    g.arc(x + 10, 150, 6, Math.PI, Math.PI * 2);
+    g.stroke();
+  }
+  g.lineWidth = 1;
+}
+
+function tbilisoba(g: Ctx): void {
+  sky(g, "#1c2250", "#e0875a");
+  for (const { x, y } of TBILISI_STARS) rect(g, "#fff4d8", x, y, 1, 1);
+  disc(g, "#fff0c0", 70, 56, 14);
+  disc(g, "#e8cf90", 66, 52, 3);
+  // the ridge with Narikala fortress
+  silhouette(g, "#3a2a3e", 190, 38, 70, 77);
+  rect(g, "#3a2a3e", 380, 150, 180, 170);
+  rect(g, "#6a5060", 396, 126, 150, 28);
+  for (let x = 396; x < 546; x += 10) rect(g, "#6a5060", x, 120, 6, 6);
+  for (const [x, h] of [[408, 40], [470, 52], [532, 36]] as const) {
+    rect(g, "#7a5c6c", x - 9, 150 - h, 18, h);
+    tri(g, "#a0482c", x, 150 - h - 12, 12, 12);
+    rect(g, "#2a1a2a", x - 1, 150 - h + 8, 3, 7);
+  }
+  rect(g, "#2a1a2a", 479, 100, 1, 22); // flag pole (the flag waves in ambient.ts)
+  // Old Tbilisi: houses with carved wooden balconies
+  const r = rng(404);
+  for (let x = 200; x < W; x += 34) {
+    const h = 56 + Math.floor(r() * 36);
+    const y = 300 - h;
+    rect(g, r() > 0.5 ? "#6a4a40" : "#7a5a48", x, y, 32, h);
+    rect(g, "#a0482c", x - 2, y - 4, 36, 5);
+    for (let by = y + 14; by < 290; by += 28) {
+      rect(g, "#3a2018", x + 3, by, 26, 5); // balcony floor
+      rect(g, "#4a2a1c", x + 3, by - 10, 26, 10);
+      for (let lx = x + 5; lx < x + 28; lx += 4) rect(g, "#6a3a24", lx, by - 9, 1, 8);
+      rect(g, "#3a2018", x + 3, by - 10, 26, 1);
+    }
+  }
+  for (const { x, y } of TBILISI_WINDOWS) rect(g, "#2a1a14", x, y, 4, 6);
+  // sulfur bath domes
+  for (const d of TBILISI_DOMES) {
+    rect(g, "#6a3a2a", d.x - d.r, d.y + 6, d.r * 2, 40);
+    g.fillStyle = "#8a4a34";
+    g.beginPath();
+    g.arc(d.x, d.y + 6, d.r, Math.PI, 0);
+    g.fill();
+    rect(g, "#e8cf90", d.x - 1, d.y - 3, 3, 3);
+    for (let i = -d.r + 6; i < d.r - 3; i += 8) rect(g, "#2a1a14", d.x + i, d.y + 2, 2, 2);
+  }
+  // string lights and bunting (the bulbs twinkle in ambient.ts)
+  for (const s of TBILISI_SWAGS) {
+    g.fillStyle = "#1a1018";
+    for (let i = 0; i <= 56; i++) {
+      const p = swagPoint(s, i / 56);
+      g.fillRect(Math.round(p.x), Math.round(p.y), 1, 1);
+    }
+  }
+  rect(g, "#1a1018", 0, 70, 3, 250);
+  rect(g, "#1a1018", 189, 70, 3, 250);
+  rect(g, "#1a1018", 379, 70, 3, 250);
+  // river reflections
+  g.globalAlpha = 0.25;
+  for (let x = 0; x < W; x += 10) rect(g, "#ffb060", x, 312 + (x % 3), 6, 1);
+  g.globalAlpha = 1;
+}
+
 const DRAW: Record<Theme, (g: Ctx) => void> = {
   temple,
   ruins,
@@ -606,6 +781,11 @@ const DRAW: Record<Theme, (g: Ctx) => void> = {
   mansion,
   sky: skyCitadel,
   matrix,
+  space,
+  crystal,
+  dojo,
+  candy,
+  tbilisoba,
 };
 
 export function buildBackground(theme: Theme): HTMLCanvasElement {

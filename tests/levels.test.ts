@@ -3,7 +3,7 @@ import { COLS, ROWS } from "../src/game/config";
 import { LevelError, parseLevel } from "../src/game/level";
 import { cellIndex, reachable } from "../src/game/pathfinding";
 import { World } from "../src/game/world";
-import { TRACKS } from "../src/audio/tracks";
+import { THEMES } from "../src/game/types";
 import { difficultyFor } from "../src/game/difficulty";
 import { LEVEL_DEFS, TOTAL_LEVELS } from "../src/levels/all";
 import {
@@ -63,10 +63,7 @@ describe("bundled levels", () => {
     expect(LEVEL_DEFS.slice(0, HANDMADE_LEVELS.length)).toEqual(
       HANDMADE_LEVELS,
     );
-    expect(new Set(LEVEL_DEFS.map((d) => d.theme)).size).toBe(
-      Object.keys(TRACKS).filter((k) => k !== "title" && k !== "victory")
-        .length,
-    );
+    expect(new Set(LEVEL_DEFS.map((d) => d.theme)).size).toBe(THEMES.length);
   });
 
   it("has no duplicate maps", () => {
