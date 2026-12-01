@@ -1035,3 +1035,178 @@ describe("guards never end up stranded or jammed", () => {
     expect(stranded).toEqual([]);
   }, 180_000);
 });
+
+describe("climbing out of a pit is a visible climb, not a pop", () => {
+  const FLOOR = "#".repeat(28);
+  /** A world with an open pit at (5, 15) and one character already trapped in it. */
+  function pitWorld(who: "guard" | "hero") {
+    const w = makeWorld({ 14: "P", 15: FLOOR });
+    w.hero.x = 0;
+    w.hero.y = 14;
+    w.pits.push({ x: 5, y: 15, state: "open", t: 0 });
+    let c = w.hero;
+    if (who === "guard") {
+      const [g] = makeWorld({ 14: "G" }).guards;
+      w.guards.push(g);
+      c = g;
+    }
+    c.x = 5;
+    c.y = 15;
+    c.mode = "pit";
+    c.trapX = 5;
+    c.trapY = 15;
+    c.trapT = 0;
+    return { w, c };
+  }
+
+  it("a guard rises through the hole and slides over the lip, in the same total time as before", () => {
+    const { w, c } = pitWorld("guard");
+    const ys: number[] = [];
+    const xs: number[] = [];
+    let start = -1;
+    let landed = -1;
+    for (let i = 0; i < 60 * 4 && landed < 0; i++) {
+      tick(w);
+      if (c.mode === "pit" && c.climbT > 0) {
+        if (start < 0) start = i / 60;
+        ys.push(c.y);
+        xs.push(c.x);
+        expect(["climb", "idle"]).toContain(c.pose);
+      }
+      if (c.mode === "ground") landed = i / 60;
+    }
+    expect(start).toBeGreaterThan(CFG.guardEscape - CFG.climbOutTime - 0.1);
+    expect(start).toBeLessThan(CFG.guardEscape - CFG.climbOutTime + 0.1);
+    expect(landed).toBeGreaterThan(CFG.guardEscape - 0.1);
+    expect(landed).toBeLessThan(CFG.guardEscape + 0.1);
+    // many separate frames, moving smoothly: up first, then sideways towards the hero's side
+    expect(ys.length).toBeGreaterThan(CFG.climbOutTime * 60 - 4);
+    for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeLessThanOrEqual(ys[i - 1] + 1e-9);
+    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeLessThanOrEqual(xs[i - 1] + 1e-9);
+    expect(ys[0]).toBeGreaterThan(14.9);
+    expect(ys.some((y) => y > 14.2 && y < 14.8)).toBe(true);
+    expect(Math.min(...xs)).toBeLessThan(5);
+    expect(c.x).toBe(4);
+    expect(c.y).toBe(14);
+    expect(w.events.filter((e) => e.type === "climbOut")).toHaveLength(1);
+    expect(w.events.filter((e) => e.type === "climbedOut")).toHaveLength(1);
+  });
+
+  it("a guard is harmless while climbing out", () => {
+    const { w, c } = pitWorld("guard");
+    run(w, CFG.guardEscape - CFG.climbOutTime + 0.1);
+    expect(c.climbT).toBeGreaterThan(0);
+    w.hero.x = c.x;
+    w.hero.y = 14;
+    w.hero.mode = "ground";
+    run(w, 0.05);
+    expect(w.status).toBe("playing");
+  });
+
+  it("the hero climbs out the same way once he asks to, and ignores input while doing it", () => {
+    const { w, c } = pitWorld("hero");
+    let landed = -1;
+    let started = -1;
+    for (let i = 0; i < 60 * 3 && landed < 0; i++) {
+      // hold right to climb out; then, mid-climb, try to turn round: it must not change anything
+      const dx = c.climbT > 0.1 ? -1 : 1;
+      tick(w, { dx });
+      if (started < 0 && c.climbT > 0) started = i / 60;
+      if (c.mode === "ground") landed = i / 60;
+    }
+    expect(started).toBeGreaterThan(CFG.heroEscape - CFG.climbOutTime - 0.1);
+    expect(landed).toBeGreaterThan(CFG.heroEscape - 0.1);
+    expect(landed).toBeLessThan(CFG.heroEscape + 0.1);
+    expect(c.x).toBe(6);
+    expect(c.y).toBe(14);
+    expect(w.status).toBe("playing");
+  });
+
+  it("the hero does not start before he has been down there a moment, and needs to ask", () => {
+    const { w, c } = pitWorld("hero");
+    run(w, 0.3, { dx: 1 });
+    expect(c.climbT).toBe(0);
+    run(w, CFG.heroEscape, {});
+    expect(c.climbT).toBe(0);
+    expect(c.mode).toBe("pit");
+  });
+
+  it("a pit that closes while he is still rising buries him; one that closes after he is over the lip does not", () => {
+    // Early in the climb: dies.
+    const a = pitWorld("guard");
+    a.w.pits[0] = { x: 5, y: 15, state: "refilling", t: CFG.refillTime - 0.02 };
+    a.c.climbDir = -1;
+    a.c.climbT = 0.1;
+    a.c.y = 15 - 0.1 / CFG.climbOutTime / 0.55;
+    run(a.w, 0.1);
+    expect(a.c.alive).toBe(false);
+
+    // Over the lip (80% through): safe, and lands on the floor.
+    const b = pitWorld("guard");
+    b.w.pits[0] = { x: 5, y: 15, state: "refilling", t: CFG.refillTime - 0.02 };
+    b.c.climbDir = -1;
+    b.c.climbT = CFG.climbOutTime * 0.8;
+    b.c.x = 5 - 0.6;
+    b.c.y = 14;
+    run(b.w, 0.2);
+    expect(b.w.pits).toHaveLength(0);
+    expect(b.c.alive).toBe(true);
+    expect(b.c.mode).toBe("ground");
+    expect(b.c.y).toBe(14);
+  });
+
+  it("the hero is buried too if the pit closes while he is rising, and survives once over the lip", () => {
+    const a = pitWorld("hero");
+    a.w.pits[0] = { x: 5, y: 15, state: "refilling", t: CFG.refillTime - 0.02 };
+    a.c.climbDir = 1;
+    a.c.climbT = 0.1;
+    a.c.y = 15 - 0.1 / CFG.climbOutTime / 0.55;
+    run(a.w, 0.1);
+    expect(["dying", "dead"]).toContain(a.w.status);
+
+    const b = pitWorld("hero");
+    b.w.pits[0] = { x: 5, y: 15, state: "refilling", t: CFG.refillTime - 0.02 };
+    b.c.climbDir = 1;
+    b.c.climbT = CFG.climbOutTime * 0.8;
+    b.c.x = 5.6;
+    b.c.y = 14;
+    run(b.w, 0.2);
+    expect(b.w.status).toBe("playing");
+    expect(b.c.mode).toBe("ground");
+  });
+
+  it("a hero who steps onto a rising guard's head pushes him back down, and he climbs again once the hero leaves", () => {
+    const { w, c } = pitWorld("guard");
+    run(w, CFG.guardEscape - CFG.climbOutTime + 0.12); // the guard is on his way up
+    expect(c.climbT).toBeGreaterThan(0);
+    expect(c.climbT).toBeLessThan(CFG.climbOutTime * 0.5);
+    w.hero.x = 5;
+    w.hero.y = 14;
+    w.hero.mode = "ground";
+    run(w, 0.4);
+    expect(c.mode).toBe("pit");
+    expect(c.climbT).toBe(0);
+    expect(c.y).toBe(15);
+    expect(c.pose).toBe("pit");
+    run(w, 1.5); // still pinned
+    expect(c.mode).toBe("pit");
+    w.hero.x = 0; // he steps off
+    run(w, 1.2);
+    expect(c.mode).toBe("ground");
+    expect(c.y).toBe(14);
+  });
+
+  it("a guard killed in the middle of the climb does not come back mid-air", () => {
+    const { w, c } = pitWorld("guard");
+    w.level.guards.push({ x: 24, y: 14 }); // somewhere for him to respawn
+    run(w, CFG.guardEscape - CFG.climbOutTime + 0.1);
+    expect(c.climbT).toBeGreaterThan(0);
+    w.bombs.push({ x: 5, y: 15, t: 0.01 });
+    run(w, 0.1);
+    expect(c.alive).toBe(false);
+    expect(c.climbT).toBe(0);
+    run(w, CFG.guardRespawn + 0.5);
+    expect(c.alive).toBe(true);
+    expect(c.mode).toBe("ground");
+  });
+});

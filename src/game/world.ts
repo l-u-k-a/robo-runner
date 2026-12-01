@@ -40,6 +40,8 @@ export type EventType =
   | "denied"
   | "pitOpen"
   | "pitRefill"
+  | "climbOut"
+  | "climbedOut"
   | "guardTrapped"
   | "guardDied"
   | "guardRespawn"
@@ -272,9 +274,16 @@ export class World implements MoveEnv, GridView {
   private updateHero(dt: number, inp: HeroInput): void {
     const h = this.hero;
     if (h.mode === "pit") {
+      if (h.climbT > 0) {
+        this.advanceClimbOut(h, dt, false);
+        return;
+      }
       h.trapT += dt;
       h.pose = "pit";
-      if (h.trapT >= CFG.heroEscape && (inp.dx !== 0 || inp.dy < 0)) {
+      if (
+        h.trapT >= this.escapeStart(CFG.heroEscape) &&
+        (inp.dx !== 0 || inp.dy < 0)
+      ) {
         this.climbOut(h, inp.dx !== 0 ? Math.sign(inp.dx) : h.facing);
       }
       return;
@@ -388,7 +397,8 @@ export class World implements MoveEnv, GridView {
     if (h.mode === "pit" || h.mode === "fall") {
       h.trapX = p.x;
       h.trapY = p.y;
-      if (this.climbOut(h, h.facing)) return;
+      h.climbT = 0;
+      if (this.climbOut(h, h.facing, true)) return;
     }
     h.x = p.x;
     h.y = p.y - 1;
@@ -490,7 +500,7 @@ export class World implements MoveEnv, GridView {
   private bury(p: Pit): void {
     const inside = (c: Char): boolean =>
       c.alive &&
-      ((c.mode === "pit" && c.trapX === p.x && c.trapY === p.y) ||
+      ((c.mode === "pit" && c.climbT <= 0 && c.trapX === p.x && c.trapY === p.y) ||
         (Math.abs(c.x - p.x) < 1 - 1e-3 && Math.abs(c.y - p.y) < 1 - 1e-3));
     if (inside(this.hero)) this.killHero(p);
     for (const g of this.guards) {
@@ -503,23 +513,78 @@ export class World implements MoveEnv, GridView {
     g.respawnT = this.diff.guardRespawn;
     g.mode = "ground";
     g.stun = 0;
+    g.climbT = 0;
     this.emit("guardDied", g.x, g.y);
   }
 
-  private climbOut(c: Char, pref: number): boolean {
+  /** When, in seconds after falling in, the climb out starts so that it ends at `escape` seconds. */
+  private escapeStart(escape: number): number {
+    return Math.max(0.2, escape - CFG.climbOutTime);
+  }
+
+  /**
+   * Starts climbing out of a pit towards the side `pref` prefers (or the other one). The climb is an
+   * animation played by `advanceClimbOut`; with `instant` the character is simply placed on the floor
+   * (used when a closed pit has to let an invincible hero go). Returns false when neither side is open.
+   */
+  private climbOut(c: Char, pref: number, instant = false): boolean {
     for (const s of [pref >= 0 ? 1 : -1, pref >= 0 ? -1 : 1]) {
       const nx = c.trapX + s;
       const ny = c.trapY - 1;
-      if (!this.solid(nx, ny) && this.tileAt(nx, ny) !== "ladder") {
+      if (this.solid(nx, ny) || this.tileAt(nx, ny) === "ladder") continue;
+      c.facing = s as 1 | -1;
+      if (instant) {
         c.x = nx;
         c.y = ny;
         c.mode = "ground";
         c.trapT = 0;
-        c.facing = s as 1 | -1;
-        return true;
+        c.climbT = 0;
+      } else {
+        c.climbDir = s as 1 | -1;
+        c.climbT = 1e-6;
+        c.pose = "climb"; // already, so the very first frame is drawn right
+        this.emit("climbOut", c.trapX, c.trapY);
       }
+      return true;
     }
     return false;
+  }
+
+  /**
+   * One step of the climb: first up through the hole until the head and shoulders are over the lip
+   * (the first ~55% of the time), then a slide sideways onto the floor. While he is not yet over the
+   * lip he still counts as being in the pit, so a pit that closes now buries him (see `bury`). A hero
+   * stepping onto a rising guard's head pushes him back down (`pinned`).
+   */
+  private advanceClimbOut(c: Char, dt: number, pinned: boolean): void {
+    const T = CFG.climbOutTime;
+    if (pinned && c.climbT < T * 0.5) {
+      c.climbT -= dt * 2;
+      if (c.climbT <= 0) {
+        c.climbT = 0;
+        c.x = c.trapX;
+        c.y = c.trapY;
+        c.pose = "pit";
+        return;
+      }
+    } else {
+      c.climbT += dt;
+    }
+    c.animT += dt;
+    const u = Math.min(1, c.climbT / T);
+    const rise = Math.min(1, u / 0.55);
+    const slide = Math.max(0, (u - 0.5) / 0.5);
+    c.x = c.trapX + c.climbDir * slide;
+    c.y = c.trapY - rise;
+    c.pose = rise < 1 ? "climb" : "idle";
+    if (u >= 1) {
+      c.x = c.trapX + c.climbDir;
+      c.y = c.trapY - 1;
+      c.mode = "ground";
+      c.trapT = 0;
+      c.climbT = 0;
+      this.emit("climbedOut", c.x, c.y);
+    }
   }
 
   // ---- guards -------------------------------------------------------------
@@ -537,15 +602,20 @@ export class World implements MoveEnv, GridView {
       if (g.cough > 0) g.cough = Math.max(0, g.cough - dt);
 
       if (g.mode === "pit") {
+        // The hero standing on a trapped guard's head keeps him down.
+        const pinned =
+          h.alive &&
+          h.mode === "ground" &&
+          Math.abs(h.x - g.trapX) < 0.6 &&
+          Math.abs(h.y - (g.trapY - 1)) < 0.1;
+        if (g.climbT > 0) {
+          this.advanceClimbOut(g, dt, pinned);
+          continue;
+        }
         g.pose = "pit";
         if (!this.disabled(g)) {
-          const pinned =
-            h.alive &&
-            h.mode === "ground" &&
-            Math.abs(h.x - g.trapX) < 0.6 &&
-            Math.abs(h.y - (g.trapY - 1)) < 0.1;
           if (!pinned) g.trapT += dt;
-          if (g.trapT >= this.diff.guardEscape)
+          if (g.trapT >= this.escapeStart(this.diff.guardEscape))
             this.climbOut(g, Math.sign(h.x - g.x));
         }
         continue;
@@ -771,6 +841,13 @@ export class World implements MoveEnv, GridView {
       }
     }
     blocked.delete(cellKey(cur.x, cur.y));
+    if (goal) {
+      // Climbing to the hero's floor: guards already up there are at the destination, not in the
+      // way. Counting them lets one jittering guard at the top of a ladder flip this guard between
+      // two ladders every tick.
+      const arrived = this.floorRow(this.hero);
+      for (const k of [...blocked]) if (Math.floor(k / COLS) <= arrived) blocked.delete(k);
+    }
 
     const find = (blk?: ReadonlySet<number>): Pos | null =>
       goal ? nextStepToNearest(this.guardView, cur, goal, {}, blk) : nextStep(this.guardView, cur, target, {}, blk);
@@ -875,6 +952,28 @@ export class World implements MoveEnv, GridView {
   }
 
   /** Debug helper: grab every coin and open the exit door. */
+  /**
+   * Preview helper: puts `c` into a pit at (x, y), `seconds` into its climb out (0 = still trapped,
+   * looking up), climbing towards `dir`. Used by the `?climb=` shortcut to look at the animation.
+   */
+  debugPitClimb(c: Char, x: number, y: number, seconds: number, dir: 1 | -1 = -1): void {
+    if (!this.pitAt(x, y)) this.pits.push({ x, y, state: "open", t: 0 });
+    c.mode = "pit";
+    c.trapX = x;
+    c.trapY = y;
+    c.x = x;
+    c.y = y;
+    c.trapT = 0;
+    c.climbDir = dir;
+    c.facing = dir;
+    c.climbT = 0;
+    c.pose = "pit";
+    if (seconds > 0) {
+      c.climbT = seconds;
+      this.advanceClimbOut(c, 1e-6, false);
+    }
+  }
+
   debugCollectAll(): void {
     this.gold.clear();
     if (!this.doorOpen) {

@@ -20,6 +20,8 @@ export const CFG = {
   pitOpenTime: 5,
   refillTime: 0.6,
   guardEscape: 2,
+  /** The last part of an escape is the visible climb out of the pit (part of guardEscape/heroEscape). */
+  climbOutTime: 0.5,
   heroEscape: 1,
   laserCooldown: 0.7,
   laserCooldownBoots: 0.35,

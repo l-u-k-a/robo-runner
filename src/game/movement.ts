@@ -15,6 +15,9 @@ export interface Char {
   /** Coughing from smoke: like a stun, but shown differently. */
   cough: number;
   trapT: number;
+  /** Seconds into the climb out of a pit (0 = not climbing). The character stays in `pit` mode meanwhile. */
+  climbT: number;
+  climbDir: 1 | -1;
   trapX: number;
   trapY: number;
   zipDir: 1 | -1;
@@ -56,6 +59,8 @@ export function newChar(kind: "hero" | "guard", x: number, y: number): Char {
     stun: 0,
     cough: 0,
     trapT: 0,
+    climbT: 0,
+    climbDir: 1,
     trapX: 0,
     trapY: 0,
     zipDir: 1,

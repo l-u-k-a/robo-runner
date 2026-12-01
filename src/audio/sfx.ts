@@ -3,6 +3,7 @@ export type SfxName =
   | "dig"
   | "denied"
   | "pitRefill"
+  | "climbOut"
   | "guardTrapped"
   | "guardDied"
   | "gold"
@@ -115,6 +116,12 @@ export class Sfx {
         break;
       case "pitRefill":
         this.noise(0.3, 0.12, 500);
+        break;
+      case "climbOut":
+        // loose earth scraping and a short effort grunt
+        this.noise(0.12, 0.1, 1400);
+        this.noise(0.1, 0.08, 1100, 0.17);
+        this.tone(150, 0.2, "triangle", 0.05, 230, 0.05);
         break;
       case "guardTrapped":
         this.tone(500, 0.25, "square", 0.08, 120);
