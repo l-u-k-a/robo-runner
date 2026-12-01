@@ -1,3 +1,4 @@
+import { drawCritters, planCritters, type Critter } from "./critters";
 import type { FlowState } from "../core/flow";
 import { CFG, HUD_H, ROWS, COLS, TILE, VIEW_H, VIEW_W } from "../game/config";
 import type { Char } from "../game/movement";
@@ -8,9 +9,14 @@ import { rng } from "./sprites";
 import {
   PIT_COLORS,
   THEME_SURFACE,
+  type Decor,
+  spriteKeyDecor,
+  isUnderDecor,
   spriteKeyGround,
   spriteKeyStone,
 } from "./surfaces";
+import { drawAmbient } from "./ambient";
+import { menuLayout } from "./menuLayout";
 import type { Particles } from "./particles";
 
 const FONT = 'bold 10px "Courier New", monospace';
@@ -73,6 +79,8 @@ export interface HudInfo {
 export class Renderer {
   private g: CanvasRenderingContext2D;
   shake = 0;
+  /** The player asked the system for less motion: the moving scenery stands still. */
+  private reduceMotion = false;
   /** Bright flash after an explosion, fades by itself (seconds). */
   flash = 0;
   /** Draw the hero with the unlocked golden skin. */
@@ -90,7 +98,18 @@ export class Renderer {
     this.g.imageSmoothingEnabled = false;
     window.addEventListener("resize", () => this.fit());
     this.fit();
+    const mq = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+    if (mq) {
+      this.reduceMotion = mq.matches;
+      mq.addEventListener?.("change", (e) => (this.reduceMotion = e.matches));
+    }
   }
+
+  /** The clock the moving scenery runs on (a fixed, pleasant moment when motion is reduced). */
+  private ambientTime(time: number): number {
+    return this.reduceMotion ? 3.7 : time;
+  }
+
 
   /** Integer pixel scaling keeps the sprites crisp. */
   fit(): void {
@@ -175,8 +194,10 @@ export class Renderer {
     g.clip();
 
     g.drawImage(this.assets.background(world.level.theme), 0, 0);
+    drawAmbient(g, world.level.theme, this.ambientTime(time));
     this.drawTiles(world);
     this.drawPits(world);
+    this.drawCrittersFor(world, time);
     this.drawDoor(world, time);
     this.drawPickups(world, time);
     this.drawDevices(world, time);
@@ -199,6 +220,37 @@ export class Renderer {
     g.restore();
   }
 
+  /** Floor decorations: top kinds sit on the floor, under kinds hang from it. */
+  private drawDecor(world: World, decor: Decor[] | undefined, x: number, y: number): void {
+    if (!decor) return;
+    const solid = (cx: number, cy: number): boolean => {
+      const t = world.tileAt(cx, cy);
+      return t === "ground" || t === "stone";
+    };
+    const variant = x * 7 + y * 3 + ((x * y) >> 1);
+    for (const d of decor) {
+      const key = spriteKeyDecor(d, variant);
+      if (isUnderDecor(d)) {
+        if (y + 1 < ROWS && !solid(x, y + 1) && !world.pitAt(x, y)) this.spr(key, x * TILE, (y + 1) * TILE);
+      } else if (y > 0 && !solid(x, y - 1)) {
+        this.spr(key, x * TILE, y * TILE - 5);
+      }
+    }
+  }
+
+  private critterPlan?: { level: object; list: Critter[] };
+
+  /** Tiny floor animals; the plan is made once per level. */
+  private drawCrittersFor(world: World, time: number): void {
+    if (this.critterPlan?.level !== world.level) {
+      this.critterPlan = {
+        level: world.level,
+        list: planCritters(world.level.tiles, `${world.level.theme}:${world.level.name}`),
+      };
+    }
+    drawCritters(this.g, world, this.critterPlan.list, world.level.theme, this.ambientTime(time));
+  }
+
   private drawTiles(world: World): void {
     const surface = THEME_SURFACE[world.level.theme];
     for (let y = 0; y < ROWS; y++) {
@@ -211,9 +263,11 @@ export class Renderer {
           const above = y > 0 ? world.tileAt(x, y - 1) : "empty";
           const covered = above === "ground" || above === "stone";
           this.spr(spriteKeyGround(surface.ground, !covered), px, py);
-        } else if (t === "stone")
+          this.drawDecor(world, surface.decor, x, y);
+        } else if (t === "stone") {
           this.spr(spriteKeyStone(surface.stone), px, py);
-        else if (t === "ladder") this.spr("tile.ladder", px, py);
+          this.drawDecor(world, surface.decor, x, y);
+        } else if (t === "ladder") this.spr("tile.ladder", px, py);
         else if (t === "rope") this.spr("tile.rope", px, py);
         else if (t === "zipR") this.spr("tile.zipR", px, py);
         else if (t === "zipL") this.spr("tile.zipL", px, py);
@@ -469,11 +523,25 @@ export class Renderer {
           : -1
         : 0;
     const px = c.x * TILE + jitter;
-    const py = c.y * TILE;
+    let py = c.y * TILE;
     const prefix = who === "hero" && this.goldenHero ? "herogold" : who;
     const g = this.g;
     if (opts.ghost) g.globalAlpha = 0.45 + 0.3 * Math.sin(time * 16);
-    this.spr(`${prefix}.${pose}.${f}`, px, py, c.facing < 0);
+    if (c.mode === "pit" && c.climbT > 0) {
+      // Climbing out of a pit: he starts as low as the head-and-shoulders pose (8 px down) and
+      // rises through the hole. Nothing below the bottom of the pit is drawn, so he comes up out of
+      // the ground instead of over it.
+      const rise = Math.min(1, c.climbT / CFG.climbOutTime / 0.55);
+      py += 8 * (1 - rise);
+      g.save();
+      g.beginPath();
+      g.rect(0, 0, VIEW_W, (c.trapY + 1) * TILE);
+      g.clip();
+      this.spr(`${prefix}.${pose}.${f}`, px, py, c.facing < 0);
+      g.restore();
+    } else {
+      this.spr(`${prefix}.${pose}.${f}`, px, py, c.facing < 0);
+    }
     g.globalAlpha = 1;
     if (c.cough > 0) {
       g.fillStyle = "#cfd3d8";
@@ -575,23 +643,26 @@ export class Renderer {
     this.g.fillRect(0, 0, VIEW_W, VIEW_H);
   }
 
+  /** Draws a vertical menu between `top` and `bottom`, squeezing the rows to fit when there are many. */
   private drawMenuItems(
     items: string[],
     index: number,
     top: number,
     time: number,
+    bottom = VIEW_H - 40,
   ): void {
     const g = this.g;
+    const L = menuLayout(items.length, top, bottom);
     items.forEach((label, i) => {
       const sel = i === index;
-      const y = top + i * 26;
+      const y = top + i * L.step;
       if (sel) {
         g.fillStyle = "rgba(255, 210, 58, 0.14)";
-        g.fillRect(VIEW_W / 2 - 130, y - 5, 260, 24);
+        g.fillRect(VIEW_W / 2 - 130, y - L.barTop, 260, L.bar);
         g.fillStyle = "#ffd23a";
-        g.fillRect(VIEW_W / 2 - 130, y - 5, 3, 24);
+        g.fillRect(VIEW_W / 2 - 130, y - L.barTop, 3, L.bar);
       }
-      g.font = 'bold 15px "Courier New", monospace';
+      g.font = `bold ${L.font}px "Courier New", monospace`;
       g.textBaseline = "top";
       g.textAlign = "center";
       g.fillStyle = "#000";
@@ -615,7 +686,7 @@ export class Renderer {
   ): void {
     this.dim(0.84);
     this.bigText(title, VIEW_W / 2, 52, 30, "#ffe9b0");
-    this.drawMenuItems(items, index, 118, time);
+    this.drawMenuItems(items, index, 110, time, VIEW_H - 40);
     this.text(hint, VIEW_W / 2, VIEW_H - 24, "#7be88a", "center");
   }
 
@@ -624,6 +695,7 @@ export class Renderer {
     g.fillStyle = "#1a0f08";
     g.fillRect(0, 0, VIEW_W, VIEW_H);
     g.drawImage(this.assets.background("temple"), 0, 0);
+    drawAmbient(g, "temple", this.ambientTime(time));
     this.dim(0.5);
 
     this.bigText("ROBO RUNNER", VIEW_W / 2, 18, 34, "#ffd23a");
@@ -664,8 +736,8 @@ export class Renderer {
     // Menu
     if (view.heading)
       this.text(view.heading, VIEW_W / 2, 150, "#c9b38a", "center");
-    const top = view.heading ? 172 : 156;
-    this.drawMenuItems(view.items, view.index, top, time);
+    const top = view.heading ? 170 : 150;
+    this.drawMenuItems(view.items, view.index, top, time, VIEW_H - 40);
 
     this.text(view.hint, VIEW_W / 2, VIEW_H - 34, "#7be88a", "center");
     if (view.soundBlocked && Math.floor(time * 2) % 2 === 0) {

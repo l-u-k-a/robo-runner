@@ -1,4 +1,5 @@
 import { Music } from "../audio/music";
+import { TRACKS } from "../audio/tracks";
 import { Sfx, type SfxName } from "../audio/sfx";
 import { SIM_DT, TILE, VIEW_W } from "../game/config";
 import { difficultyFor, endlessDifficulty } from "../game/difficulty";
@@ -45,6 +46,7 @@ const EVENT_SFX: Partial<Record<GameEvent["type"], SfxName>> = {
   dig: "dig",
   denied: "denied",
   pitRefill: "pitRefill",
+  climbOut: "climbOut",
   guardTrapped: "guardTrapped",
   guardDied: "guardDied",
   gold: "gold",
@@ -87,6 +89,8 @@ export class Game {
   private acc = new Accumulator(SIM_DT);
   private world: World | null = null;
   private introT = 0;
+  /** Dev preview (`&freeze`): the level is drawn but nothing moves. */
+  private frozen = false;
   private clock = 0;
   private last = 0;
 
@@ -128,6 +132,8 @@ export class Game {
       setSfx: (on) => this.changeSettings({ sfx: on }),
       setMusic: (on) => this.changeSettings({ music: on }),
       levelNames: this.levels.map((l) => l.name),
+      trackNames: Object.keys(TRACKS),
+      setTrack: (name) => (this.forcedTrack = name),
       currentLevel: () => this.flow.levelIndex,
       onChange: (s) => this.applyDebug(s),
       jumpToLevel: (i) => {
@@ -534,6 +540,12 @@ export class Game {
           this.menu.reset(5);
         }
       }
+      // ?climb=0.2 shows a guard 0.2 s into climbing out of a pit; add &freeze to hold the frame.
+      const climb = params.get("climb");
+      if (this.world && climb !== null && this.world.guards[0]) {
+        this.world.debugPitClimb(this.world.guards[0], 8, 15, Number(climb) || 0);
+      }
+      if (params.has("freeze")) this.frozen = true;
       // ?tool=bomb puts a tool in hand, adding &use fires it straight away.
       const tool = params.get("tool");
       if (this.world && tool && (ALL_TOOLS as string[]).includes(tool)) {
@@ -691,6 +703,7 @@ export class Game {
       return;
     }
 
+    if (this.frozen) return;
     this.stats.tick(dt);
     world.update(dt, this.heroInput());
     for (const e of world.events.splice(0)) {
@@ -799,9 +812,16 @@ export class Game {
   }
 
   /** Title and ending have their own tracks, a level plays its theme, jingle screens are silent. */
+  /** Debug: a track picked in the panel overrides the automatic choice. */
+  private forcedTrack: string | null = null;
+  /** The title screen's tune: "title" (march) or "title2" (dreamy); `?title=b` picks the second. */
+  private titleTrack =
+    new URLSearchParams(window.location.search).get("title") === "b" ? "title2" : "title";
+
   private updateMusic(): void {
     const s = this.flow.state;
-    if (s === "title") this.music.set("title");
+    if (this.forcedTrack) this.music.set(this.forcedTrack, s === "paused");
+    else if (s === "title") this.music.set(this.titleTrack);
     else if (s === "playing") this.music.set(this.world?.level.theme ?? null);
     else if (s === "paused")
       this.music.set(this.world?.level.theme ?? null, true);
@@ -826,6 +846,13 @@ export class Game {
         break;
       case "pitRefill":
         p.burst(px, py, 6, ["#7b4a24", "#9a6232"], 30, 150, 0.4);
+        break;
+      case "climbOut":
+        // dirt kicked up at the rim as he heaves himself out
+        p.burst(px, py - TILE / 2, 7, ["#b8a890", "#8a7a68", "#6a5a48"], 34, 120, 0.45);
+        break;
+      case "climbedOut":
+        p.burst(px, py + TILE / 2 - 2, 5, ["#b8a890", "#8a7a68"], 22, 60, 0.35);
         break;
       case "gold":
         p.burst(px, py, 10, ["#ffd23a", "#fff6b0"], 50, 40, 0.5);
