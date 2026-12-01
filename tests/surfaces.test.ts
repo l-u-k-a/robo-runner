@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TRACKS } from "../src/audio/tracks";
+import { THEMES as ALL_THEMES, type Theme } from "../src/game/types";
 import { LEVEL_DEFS } from "../src/levels/all";
 import {
   GROUND_STYLES,
@@ -9,9 +9,7 @@ import {
   spriteKeyStone,
 } from "../src/render/surfaces";
 
-const THEMES = Object.keys(TRACKS).filter(
-  (k) => k !== "title" && k !== "victory",
-);
+const THEMES: readonly Theme[] = ALL_THEMES;
 
 describe("surface styles", () => {
   it("every theme has a floor material, and every level theme is covered", () => {

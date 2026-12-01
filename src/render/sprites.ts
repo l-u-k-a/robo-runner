@@ -5,6 +5,7 @@ import {
   spriteKeyStone,
   type GroundStyle,
 } from "./surfaces";
+import { buildDecorSprites } from "./decor";
 
 type Ctx = CanvasRenderingContext2D;
 
@@ -655,6 +656,128 @@ function armorTile(): HTMLCanvasElement {
   return c;
 }
 
+/** Brushed hull plating with rivets and small status lights (space station). */
+function drawHull(g: Ctx, r: Rand, top: boolean): void {
+  rect(g, "#7d8794", 0, 0, TILE, TILE);
+  rect(g, "#5a6370", 0, TILE - 1, TILE, 1);
+  rect(g, "#5a6370", TILE - 1, 0, 1, TILE);
+  rect(g, "#9aa4b2", 0, 0, TILE - 1, 1);
+  for (let y = 3; y < TILE - 2; y += 3) rect(g, r() > 0.5 ? "#8a94a2" : "#707a88", 1, y, TILE - 3, 1); // brushed grain
+  rect(g, "#4e5662", 9, 2, 1, TILE - 4); // panel seam
+  for (const [x, y] of [[2, 2], [16, 2], [2, 16], [16, 16]] as const) {
+    rect(g, "#c9d2dc", x, y, 2, 2);
+    px1(g, "#4e5662", x + 1, y + 1);
+  }
+  const light = ["#3aff6a", "#ffb02a", "#ff4a3a", "#2af0ff"][Math.floor(r() * 4)];
+  rect(g, "#1a1f26", 12, 8, 5, 4);
+  rect(g, light, 13, 9, 3, 2);
+  if (top) {
+    rect(g, "#c9d2dc", 0, 0, TILE, 2);
+    rect(g, "#e8eef5", 0, 0, TILE, 1);
+  }
+}
+
+/** Dark rock shot through with glittering ore (crystal mine). */
+function drawOre(g: Ctx, r: Rand, top: boolean): void {
+  rect(g, "#4a4452", 0, 0, TILE, TILE);
+  for (let i = 0; i < 40; i++) {
+    px1(g, r() > 0.5 ? "#5e5868" : "#38323f", Math.floor(r() * TILE), Math.floor(r() * TILE));
+  }
+  for (let i = 0; i < 3; i++) rect(g, "#38323f", 1 + Math.floor(r() * 14), 3 + Math.floor(r() * 14), 4 + Math.floor(r() * 4), 1);
+  const gems = ["#7ff0ff", "#ff7ad8", "#ffd23a", "#9a7aff"];
+  for (let i = 0; i < 3; i++) {
+    const x = 2 + Math.floor(r() * 15);
+    const y = 5 + Math.floor(r() * 12);
+    const col = gems[Math.floor(r() * gems.length)];
+    rect(g, col, x, y, 2, 2);
+    px1(g, "#ffffff", x, y);
+  }
+  rect(g, "#2a2630", 0, TILE - 1, TILE, 1);
+  if (top) {
+    rect(g, "#6e6880", 0, 0, TILE, 2);
+    rect(g, "#8a849a", 0, 0, TILE, 1);
+  }
+}
+
+/** Wooden planks with grain and nails (dojo floors). */
+function drawPlanks(g: Ctx, r: Rand, top: boolean): void {
+  const woods = ["#b07a42", "#a56e38", "#bb8450"];
+  for (let i = 0; i < 3; i++) {
+    const y = i * 7 - (i === 0 ? 0 : 1);
+    const h = i === 0 ? 6 : 7;
+    rect(g, woods[Math.floor(r() * woods.length)], 0, y, TILE, h);
+    rect(g, "#6a4420", 0, y + h - 1, TILE, 1);
+    rect(g, "#c9985c", 0, y, TILE, 1);
+    for (let k = 0; k < 2; k++) rect(g, "#8a5a2c", Math.floor(r() * 14), y + 2 + Math.floor(r() * 3), 3 + Math.floor(r() * 4), 1);
+    px1(g, "#4a2e14", 1 + (i % 2) * 8, y + 2);
+    px1(g, "#4a2e14", 17 - (i % 2) * 6, y + 2);
+  }
+  if (top) rect(g, "#dcb078", 0, 0, TILE, 1);
+}
+
+/** Sponge cake under pink frosting (candy land). */
+function drawFrosting(g: Ctx, r: Rand, top: boolean): void {
+  rect(g, "#e8b878", 0, 0, TILE, TILE);
+  rect(g, "#f4d29a", 0, 0, TILE, 1);
+  rect(g, "#fff4e0", 0, 9 + Math.floor(r() * 2), TILE, 2); // cream layer
+  rect(g, "#c98f4e", 0, TILE - 1, TILE, 1);
+  const spr = ["#ff5a8a", "#5ad0ff", "#ffd23a", "#7be88a", "#c07aff"];
+  for (let i = 0; i < 5; i++) {
+    rect(g, spr[Math.floor(r() * spr.length)], 1 + Math.floor(r() * 16), 2 + Math.floor(r() * 16), 2, 1);
+  }
+  if (top) {
+    rect(g, "#ff9ac8", 0, 0, TILE, 5);
+    for (let x = 0; x < TILE; x++) {
+      const drip = (x * 7 + Math.floor(r() * 3)) % 5 < 2 ? 1 + Math.floor(r() * 3) : 0;
+      if (drip) rect(g, "#ff9ac8", x, 5, 1, drip);
+    }
+    rect(g, "#ffc4de", 0, 0, TILE, 1);
+    rect(g, "#e8709f", 0, 4, TILE, 1);
+    for (let i = 0; i < 4; i++) rect(g, spr[Math.floor(r() * spr.length)], 1 + Math.floor(r() * 17), 1 + Math.floor(r() * 3), 2, 1);
+  }
+}
+
+/** Old Tbilisi cobblestones (the Tbilisoba festival streets). */
+function drawCobble(g: Ctx, r: Rand, top: boolean): void {
+  rect(g, "#3e3830", 0, 0, TILE, TILE);
+  const stones = ["#8a8070", "#9a8f7c", "#7a7062", "#a6987f"];
+  for (let row = 0; row < 3; row++) {
+    const h = row === 2 ? 6 : 7;
+    const y = row * 7;
+    let x = row % 2 ? -4 : 0;
+    while (x < TILE) {
+      const w = 6 + Math.floor(r() * 4);
+      const x0 = Math.max(0, x);
+      const x1 = Math.min(TILE, x + w - 1);
+      if (x1 > x0) {
+        rect(g, stones[Math.floor(r() * stones.length)], x0, y, x1 - x0, h - 1);
+        rect(g, "#b8ad98", x0, y, x1 - x0, 1);
+        rect(g, "#5e5648", x0, y + h - 2, x1 - x0, 1);
+        px1(g, "#5e5648", x1 - 1, y + 1);
+      }
+      x += w;
+    }
+  }
+  if (top) rect(g, "#c4b8a0", 0, 0, TILE, 1);
+}
+
+/** Red-and-white striped hard candy: the undiggable block of Candy Land. */
+function peppermintTile(): HTMLCanvasElement {
+  const { c, g } = make();
+  for (let y = 0; y < TILE; y++) {
+    for (let x = 0; x < TILE; x++) {
+      px1(g, (x + y) % 10 < 5 ? "#ff3a4a" : "#fff4f4", x, y);
+    }
+  }
+  rect(g, "#b81e2e", 0, TILE - 1, TILE, 1);
+  rect(g, "#b81e2e", TILE - 1, 0, 1, TILE);
+  rect(g, "#ffffff", 0, 0, TILE, 1);
+  rect(g, "#ffffff", 0, 0, 1, TILE);
+  rect(g, "#ffffff", 3, 3, 4, 1); // gloss
+  rect(g, "#ffffff", 3, 3, 1, 3);
+  return c;
+}
+
 function surfaceTile(
   style: GroundStyle,
   top: boolean,
@@ -686,9 +809,26 @@ function surfaceTile(
     case "circuitViolet":
       drawCircuit(g, r, top, CIRCUIT_ACCENT[style]);
       break;
+    case "hull":
+      drawHull(g, r, top);
+      break;
+    case "ore":
+      drawOre(g, r, top);
+      break;
+    case "planks":
+      drawPlanks(g, r, top);
+      break;
+    case "frosting":
+      drawFrosting(g, r, top);
+      break;
+    case "cobble":
+      drawCobble(g, r, top);
+      break;
   }
   return c;
 }
+
+// ---- floor decorations -----------------------------------------------------------------
 
 export function buildSprites(): Map<string, HTMLCanvasElement> {
   const m = new Map<string, HTMLCanvasElement>();
@@ -717,8 +857,10 @@ export function buildSprites(): Map<string, HTMLCanvasElement> {
     m.set(spriteKeyGround(style, true), surfaceTile(style, true, 11 + i * 7));
     m.set(spriteKeyGround(style, false), surfaceTile(style, false, 23 + i * 7));
   });
+  for (const [k, c] of buildDecorSprites()) m.set(k, c);
   m.set(spriteKeyStone("stone"), stoneTile());
   m.set(spriteKeyStone("armor"), armorTile());
+  m.set(spriteKeyStone("peppermint"), peppermintTile());
   m.set("tile.ladder", ladderTile());
   m.set("tile.rope", ropeTile());
   m.set("tile.zipR", zipTile(true));
