@@ -5,15 +5,16 @@ description: Builds a complete new theme for the Robo Runner game (this repo): p
 
 # Theme builder for Robo Runner
 
-A "theme" here is three things that must ship together:
+A "theme" here is these things, which must ship together:
 
-1. a **background** (scenery drawn in code) in `src/render/backgrounds.ts`
-2. a **music track** in `src/audio/tracks.ts`
-3. a **level** in `src/levels/levels.ts` (`HANDMADE_LEVELS`) that uses the theme (28x16 ASCII map)
+1. a **background** (still scenery drawn in code) in `src/render/backgrounds.ts`
+2. **moving scenery** in `src/render/ambient.ts` (step 2c), and a floor material in `src/render/surfaces.ts` (step 2b)
+3. a **music track** in `src/audio/tracks.ts`
+4. a **level** in `src/levels/levels.ts` (`HANDMADE_LEVELS`) that uses the theme (28x16 ASCII map)
 
-Plus the bookkeeping: the `Theme` type and the README table. The full level list is `src/levels/all.ts`: the hand-made levels first, then generated levels up to `TOTAL_LEVELS` (60). A new hand-made level is inserted before the generated ones, so the generated levels keep the same total but one fewer is generated; if the user wants to keep 47 generated levels, raise `TOTAL_LEVELS` by one. The generator cycles through the themes listed in `THEME_ORDER` and names in `NAMES` (both in `src/levels/generator.ts`): add the new theme there too so generated levels use it.
+Plus the bookkeeping: the `Theme` type and the README table. The full level list is `src/levels/all.ts`: the hand-made levels first, then generated levels up to `TOTAL_LEVELS` (65). A new hand-made level is inserted before the generated ones, so the generated levels keep the same total but one fewer is generated; if the user wants to keep 47 generated levels, raise `TOTAL_LEVELS` by one. The generator cycles through the themes listed in `THEME_ORDER` and names in `NAMES` (both in `src/levels/generator.ts`): add the new theme there too so generated levels use it.
 
-Existing themes (do not duplicate): temple, ruins, fortress, crypt, sanctum, jungle, ice, volcano, atlantis, desert, cyber, mansion, sky, matrix. Check `src/game/types.ts` for the current list before proposing a name.
+Existing themes (do not duplicate): temple, ruins, fortress, crypt, sanctum, jungle, ice, volcano, atlantis, desert, cyber, mansion, sky, matrix, space, crystal, dojo, candy, tbilisoba. Check `src/game/types.ts` for the current list before proposing a name.
 
 For changes to mechanics, UI, guard AI or new tools (not a new theme), use the `game-customizer` skill.
 
@@ -23,7 +24,7 @@ If the user has not named a concrete theme, propose 2-4 ideas first (scenery, mu
 
 ## Step 1: register the theme id
 
-`src/game/types.ts`: add the id to the `Theme` union. `tsc` will now fail until the background exists, which is the safety net.
+`src/game/types.ts`: add the id to the `THEMES` array (`Theme` is derived from it; tests use the array). Also add it to `THEME_ORDER` and `NAMES` (four level names) in `src/levels/generator.ts`. `tsc` will now fail until the background exists, which is the safety net.
 
 ## Step 2: background scenery
 
@@ -49,7 +50,11 @@ Composition recipe (back to front): sky gradient, celestial body or light source
 
 ## Step 2b: floor material
 
-In `src/render/surfaces.ts`, add the theme to `THEME_SURFACE` (the `Record<Theme, ...>` type makes `tsc` fail until you do). Pick a `ground` style for the diggable floor (`earth`, `mud`, `sand`, `tile`, `tileIce`, `tileDark`, `redbrick`, `iron`, `circuit`, `circuitGreen`, `circuitViolet`) and a `stone` style (`stone`, or `armor` for tech themes). Choose a material that contrasts with the background and that makes diggable and undiggable floors easy to tell apart. If none fits, add a new style: a draw function in `src/render/sprites.ts`, an entry in `GROUND_STYLES` and a `PIT_COLORS` row (the surface tests will tell you what is missing).
+In `src/render/surfaces.ts`, add the theme to `THEME_SURFACE` (the `Record<Theme, ...>` type makes `tsc` fail until you do). Pick a `ground` style for the diggable floor (`earth`, `mud`, `sand`, `tile`, `tileIce`, `tileDark`, `redbrick`, `iron`, `circuit`, `circuitGreen`, `circuitViolet`, `hull`, `ore`, `planks`, `frosting`, `cobble`) and a `stone` style (`stone`, `armor` for tech themes, `peppermint`). Also pick `decor`: a LIST of floor decorations, "top" ones sitting on the floor (`TOP_DECOR`: snow, algae, sand, moss, bones, ash, grass, cactus, petals, sprinkles, shards, leaves, rubble, neon, data, runes, rug) and "under" ones hanging from it (`UNDER_DECOR`: vines, chains, webs, drips, icicles, garland, stalactites, wires, syrup, lanterns), drawn in `src/render/decor.ts` (add a new kind to the arrays and to the `TOP`/`UNDER` tables there). Floor critters need a species for the theme in `SPECIES` in `src/render/critters.ts` (a tiny pixel map and palette; the `Record<Theme, ...>` type enforces it). Choose a material that contrasts with the background and that makes diggable and undiggable floors easy to tell apart. If none fits, add a new style: a draw function in `src/render/sprites.ts`, an entry in `GROUND_STYLES` and a `PIT_COLORS` row (the surface tests will tell you what is missing).
+
+## Step 2c: moving scenery
+
+Each theme also gets life in `src/render/ambient.ts`: add a function `(g, t) => void` to the `AMBIENT` record (the `Record<Theme, ...>` type makes `tsc` fail until you do). Pick two to four things that belong in this world and are not in the way: clouds and birds where there is sky, twinkling stars, shooting stars or a comet in space worlds, bubbles and fish underwater, embers and smoke by fire, drifting snow where it is cold, flickering flames where there are torches, small animals in the wild, a ghost or bat in the dark. Use the helpers already there (`clouds`, `flyer`, `flock`, `twinkle`, `shootingStar`, `motes`, `flame`, `sparkle`, `glow`). Rules: purely a function of `t` (use `hash(n)`, never `Math.random`), colours through `shade()`, small and dim, at most about 800 draw calls. Positions shared with the still background (torches, stars, anything that should move) go in `scenery.ts`, and the still version is then removed from the background. Optionally give the floors a decoration in `THEME_SURFACE` (`decor: "snow" | "algae" | "vines"`). `tests/ambient.test.ts` checks the new theme automatically (finite numbers, valid alpha, deterministic, really moves, within budget); then screenshot the level and look.
 
 ## Step 3: music track
 

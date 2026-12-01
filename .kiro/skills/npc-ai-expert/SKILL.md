@@ -17,7 +17,7 @@ These came from explicit user decisions over several iterations. If a new reques
 4. **Hero above means chase:** if the hero is on a higher floor than a guard, the guard always chases, at any distance. It goes up first (nearest way up), then closes in horizontally. A guard with no way up sweeps its floor instead of freezing.
 5. **Awareness radius:** otherwise a guard notices the hero within `diff.aggro` (columns + 3 x floors; grows with level) when he is not below its post. Chasing has hysteresis.
 6. **Spread out:** chasing guards have roles (chaser, ambusher, flanker, door warden), avoid each other's cells, queue instead of overlapping, and walk through after a short patience.
-7. **Pits:** a pit holds a guard on any floor (it climbs out on the same level); standing on its head pins it; a pit that closes on any character (any overlap) kills it; guards respawn at a spawn far from the hero.
+7. **Pits:** a pit holds a guard on any floor (it climbs out on the same level, as a visible half-second climb at the end of the escape time, and is buried if the pit closes before he is over the lip); standing on its head pins it (and pushes him back down if he is already rising); a pit that closes on any character (any overlap) kills it; guards respawn at a spawn far from the hero.
 8. **Tools act through `disabled(g)`:** shock/EMP (`stun`) and smoke (`cough`) stop a guard and make it harmless; glue slows it; a visible decoy overrides targeting.
 
 An earlier "exit defence zone" rule was removed when rule 4 replaced it. Don't reintroduce it without asking.
@@ -38,7 +38,7 @@ Everything is in `src/game/world.ts` unless noted. Read the current code before 
 | `pathInput(g, idx, target, hc, avoidOthers, goal?)` | Turns a target (or goal predicate) into `{dx, dy}`: BFS with other guards' cells and this tick's `reserved` steps blocked; refuses downward detours when the direct route doesn't go down; queues with `holdT` up to `CFG.holdPatience`, then walks through; finishes ladder rungs before stepping sideways. |
 | `guardTarget(g, idx)` | Roles by `idx % 4`, direct attack within 4 tiles, decoy override. |
 | `guardView` | Grid view used for guard BFS: a cell above an open pit counts as walkable, so guards walk into pits. |
-| `respawnGuard`, `climbOut`, `bury`, `killGuard`, `checkHeroHit`, `updateTraps` | Life cycle and contact. |
+| `respawnGuard`, `climbOut`, `advanceClimbOut`, `bury`, `killGuard`, `checkHeroHit`, `updateTraps` | Life cycle and contact. A climb out of a pit stays in `mode === "pit"` with `climbT > 0` until he lands, so every AI branch that skips `pit` skips a climbing guard too. |
 | `src/game/pathfinding.ts` | `forEachNeighbor` (the movement graph), `nextStep`, `nextStepToNearest`, `reachable`. It must match what `movement.ts` lets a character actually do. |
 | `src/game/movement.ts` | `stepCharacter`: tile-based movement with fractional positions; ladders, ropes, zips, falls, pits. |
 | `src/game/config.ts`, `src/game/difficulty.ts` | Knobs (below) and per-level scaling (`guardSpeed`, `guardEscape`, `pitOpen`, `guardRespawn`, `aggro`). `NEUTRAL` must match `CFG`. |

@@ -42,6 +42,7 @@ TypeScript + Canvas + Vite, no runtime dependencies. All game rules are pure Typ
 | `&collect` | collect all gold (opens the exit portal) |
 | `&pause` / `&pause=options` | open the pause menu / its options |
 | `?ending`, `?ending=results`, `?ending=credits` + `&at=7` | preview the finale starting 7 s in |
+| `&climb=0.2&freeze` | hold a frame of a guard 0.2 s into climbing out of a pit (0 = trapped, 0.5 = out); `&freeze` stops the simulation so animations can be photographed |
 
 Headless screenshots barely advance animations; `&at=` and the shortcuts above are how you reach states you cannot click to.
 
@@ -61,7 +62,7 @@ Headless screenshots barely advance animations; `&at=` and the shortcuts above a
 - **Tile size is 20x20**, nearest-neighbour scaling, no smoothing. All art is generated in code; real art can replace it by implementing `AssetProvider` (`assets.ts`).
 - **Sprite keys:** `buildSprites()` in `sprites.ts` registers every sprite (`hero|herogold|guard.<pose>.<frame>`, `tile.<style>.top|mid`, `tile.stone|armor|ladder|rope|zipR|zipL`, `gold.0-3`, `diamond.0-3`, `item.<tool>`). A missing key throws `Missing sprite: ...` at runtime, not at compile time, so always load the screen after adding sprites. Use `rng(seed)` for any randomness.
 - **Floors:** add a theme's material in `surfaces.ts` (`THEME_SURFACE`, `PIT_COLORS`, `GROUND_STYLES`), draw function in `sprites.ts`. Diggable and undiggable floors must always look clearly different.
-- **Scenery:** `backgrounds.ts` (`DRAW` record, helpers `sky`, `silhouette`, `column`, `bricks`, `tri`, `disc`). For a full theme use the theme-builder skill.
+- **Scenery:** `backgrounds.ts` (`DRAW` record, helpers `sky`, `silhouette`, `column`, `bricks`, `tri`, `disc`) is the still backdrop, cached once. `ambient.ts` is the moving layer drawn over it every frame (`AMBIENT` record, one function per theme, helpers `clouds`, `flyer`/`flock`, `twinkle`, `shootingStar`, `motes`, `flame`, `sparkle`, `glow`). Rules for ambient code: it is a pure function of the clock `t` (no `Math.random`, no state; use `hash(n)` for per-item randomness), colours go through `shade()` because the backdrop is dimmed 38% after drawing, keep it small and dim and under about 800 draw calls, and anything both layers must agree on (torch, candle, gear and turbine positions, star fields) lives in `scenery.ts`. If something should move, take the still version out of `backgrounds.ts` so there is no double image. Floor decorations (snow, weed, hanging vines) are overlay sprites chosen per theme with `decor` in `surfaces.ts`. For a full theme use the theme-builder skill.
 - **Portal exit:** `Renderer.drawDoor` (procedural, closed vs open). Characters: palettes `HERO`, `GUARD`, `GOLDEN` and `drawCharacter` poses in `sprites.ts`.
 - **Draw order** is in `Renderer.drawPlay`: background, tiles, pits, portal, pickups, devices (glue, traps), guards, hero, bombs, smoke, beam, particles, flash. Anything the hero or a guard can stand on top of must be drawn after the characters, or it is invisible (this bit the bomb).
 - **Effects:** `Particles.burst(x, y, count, colors, speed, gravity, life)`; hook them to events in `Game.onEvent`. Screen shake/flash are `renderer.shake` / `renderer.flash`.
@@ -70,6 +71,7 @@ Headless screenshots barely advance animations; `&at=` and the shortcuts above a
 ## UI
 
 - **HUD** (`Renderer.drawHud`): the canvas is 560 px wide and the bar is already full (score 8, lives 150, level 270, gold 360, gems 420, tool 490, slot 524, timers 548). Adding an element means re-laying it out, or putting it at the bottom-left of the play field like the smoke shield.
+- **Menus fit by themselves:** `drawMenuItems` asks `menuLayout(count, top, bottom)` (`src/render/menuLayout.ts`) for the row spacing and font size, so adding entries (the title menu can reach 8: continue, start, level select, endless, options, credits, fullscreen, install) shrinks the rows instead of running off the canvas. Check a long menu with real browser state, for example seed `localStorage` and dispatch a `beforeinstallprompt` event through the DevTools protocol, since headless Chrome never offers installation.
 - **Menus** are lists of `{id, label}` in `Game`: `mainEntries()` (title; add the id to `MainId` and the `switch` in `updateTitle`), `PAUSE_ITEMS` + `updatePause()` (pause), `optionItems()` + `handleOptions()` (shared by both; the item count is passed to `menu.reset(n)` in two places, update both). Drawing is `drawTitle`, `drawPanel` and `drawMenuItems`.
 - **Saved data** (`settings.ts`, `progress.ts`): a new key needs a default, validation in `load*`, and a test in `tests/menu.test.ts` / `tests/ending.test.ts`. Never store scores (the user plans a backend for that).
 - **Input** (`core/input.ts`): `take()` consumes a press, `isDown()` is held. Call `input.clearPressed()` when switching screens so old presses do not leak. Show key hints on screen when adding keys, and update the title footer and README controls table.
@@ -86,7 +88,7 @@ For anything beyond a one-line tweak to the guards, use the **npc-ai-expert** sk
 - **Targeting** is `World.guardTarget(g, idx)`: roles by `idx % 4` (chaser, ambusher, flanker, door warden) with a direct attack inside 4 tiles, and decoys with line of sight override everything. New behaviours usually mean a new role or a change to this function.
 - **Movement decisions** are `guardInput`: BFS (`nextStep`) over cells with other guards' cells blocked, a `reserved` set for the steps already claimed this tick, and queueing instead of overlapping when no free route exists. BFS runs per guard per tick, so keep it cheap.
 - **Speed:** `PACE` per guard, times `diff.guardSpeed`; glue multiplies by `CFG.glueSlow`. Anything that stops a guard acting goes through `disabled(g)` (`stun` for shock/EMP, `cough` for smoke), which is also what makes them harmless to touch.
-- **Pits and respawn:** `updateGuards`, `climbOut`, `respawnGuard`. A guard's escape timer pauses while the hero stands on his head.
+- **Pits and respawn:** `updateGuards`, `climbOut`, `advanceClimbOut`, `respawnGuard`. Climbing out is an animation, not a teleport: `climbOut` only starts it (`climbT > 0`, still `mode === "pit"`), `advanceClimbOut` moves the character up through the hole and then sideways over the lip, and it starts `CFG.climbOutTime` (0.5 s) before the escape time so the total stays `guardEscape` / `heroEscape`. While `climbT > 0` the character is harmless, a closing pit buries him only until he is over the lip (`bury` uses the position, not just the mode), and a hero standing on a rising guard pushes him back down. `climbOut(..., true)` is the instant version used by the debug-invincible rescue. The renderer draws the climb in `drawChar`, clipped at the bottom of the pit. A guard's escape timer pauses while the hero stands on his head.
 - **Guard platforms:** `src/levels/patrol.ts` (`patrolIssues`) checks every guard's patrol platform: at least 4 cells, enough ways off it, at least 2 diggable floor cells. The generator rejects layouts that fail it and `tests/levels.test.ts` runs it over all levels, hand-made included. If you add guards to a level by hand, fix issues by adding ground patches under all-stone floors or ladders to the platform.
 - **Difficulty of generated levels** is `profileFor(t)` in `generator.ts` (guard count, gold, gaps, ladders, stone). Changing it changes every generated level; the tests re-verify fairness.
 - A genuinely new enemy type needs: a map character in `level.ts`, a `Char` kind or flag, palette and sprites, AI role, collision rules in `checkHeroHit`, respawn handling, generator placement, and tests. Propose the design to the user before building it.
@@ -113,6 +115,8 @@ Design rules for tools: every effect must be bounded in time or area, must not b
 
 ## Pitfalls collected from earlier work
 
+- Moving scenery tests (`tests/ambient.test.ts`) use a fake canvas and loop over every theme in `TRACKS`, so a new theme without an `AMBIENT` entry fails `tsc` (the record is typed `Record<Theme, ...>`) and one that never moves or breaks the alpha fails the tests.
+
 - Service worker: it only runs in production builds, so test it with `npm run build && npx vite preview`, not the dev server. The template's `__VERSION__`/`__PRECACHE__` placeholders must appear only in code (the build fails if one is left). Adding a file that the game needs at runtime means nothing extra (everything in `dist/` is precached except the files in `SKIP`), but a file only for crawlers or sharing should go in `SKIP`.
 
 - Overlap rules must match what is drawn: a character is a full tile, so "is he in this cell" means any overlap (`|dx| < 1 && |dy| < 1`), not "within half a tile of its centre". The half-tile version let a hero part-way into a closing pit survive and land inside the floor. `tests/fuzz.test.ts` plays random inputs on many levels and fails if anyone ends up inside solid floor; run it after changing movement, pits or bombs.
@@ -125,3 +129,11 @@ Design rules for tools: every effect must be bounded in time or area, must not b
 - After changing guard or hero speeds, also check `tests/gameplay.test.ts` timings; many tests run for a fixed number of seconds.
 - Do not spawn a second Vite server; reuse :5173.
 - When the user's request mixes areas (for example a tool plus a menu entry plus a new sound), do them in the order: rules and tests, then visuals, then UI, then docs, verifying after each area.
+
+
+## Floor decor, critters, title music (added with the second batch of themes)
+
+- **Decor:** `Surface.decor` is a list; kinds live in `TOP_DECOR` / `UNDER_DECOR` (`src/render/surfaces.ts`), sprites in `src/render/decor.ts`, drawn by `Renderer.drawDecor`.
+- **Critters:** `src/render/critters.ts`. `planCritters` picks floor runs of 4+ cells once per level (cached in the renderer), `drawCritters` is a pure function of the clock; the hero within `STARTLE_RANGE` tiles makes them hop and flee with a "!". Species per theme in `SPECIES`.
+- **Music:** `Track` can have `lead2` (+ `lead2Wave`, `lead2Vol`, `lead2Len`) for a second voice and `fill` for a drum fill and cymbal. The title screen plays `title` (march) or `title2` (dreamy, `?title=b`). The debug panel has a track picker (`Game.forcedTrack`).
+- **Guard AI note:** when climbing to the hero's floor, guards already on that floor no longer count as blocked cells (they made a guard flip between two ladders every tick).

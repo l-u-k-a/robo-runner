@@ -18,6 +18,34 @@ The title screen has Start Game, Options (music, sound fx, volume, golden robot;
 
 Dev shortcuts: open `/?level=3` to jump straight into a level (add `&collect` to open the exit portal, `&pause` or `&pause=options` to open the pause menu, `&tool=bomb&use` to fire a tool), `/?ending` (or `ending=results`, `ending=credits`, plus `&at=7` to start that many seconds in) to preview the finale, and add `&debug` to open the debug panel on load. In game, press `` ` `` or F2 to toggle the panel. It can disable guards, make the hero invincible, switch sound effects and music on or off, jump to any level, restart the level and collect all gold.
 
+## Living scenery
+
+Every theme has moving scenery over its backdrop, kept small and dim so it never competes with the ladders, coins and guards. It is drawn every frame from the clock alone (`src/render/ambient.ts`), so it costs nothing to keep and is the same every time. If your system asks for reduced motion, it holds still.
+
+| Theme | What moves |
+| --- | --- |
+| Temple | sunset clouds, birds, drifting dust, a breathing sun |
+| Ruins | clouds, birds, sand blown along the ground |
+| Fortress | twinkling stars, shooting stars, clouds across the moon, bats, flickering torches with sparks |
+| Crypt | torch flames, green mist along the floor, a spider on a thread, wandering wisps, a bat |
+| Sanctum | twinkling stars, turning cogs, a comet, pulsing runes, rising sparks |
+| Jungle | a rushing waterfall, parrots, butterflies, fireflies, eyes that watch and blink from the leaves, falling leaves; vines hang under the floors |
+| Ice | falling snow, twinkling stars, a shimmering aurora, glints on the icicles and crystals; every floor wears a cap of snow |
+| Volcano | embers, an erupting crater with smoke, bubbling lava, a pulsing glow |
+| Atlantis | schools of fish, jellyfish, rising bubbles, shimmering light from the surface; weed grows on the floors |
+| Desert | twinkling stars, shooting stars, blown sand, a tumbleweed, a bat |
+| Cyber | search lights, flying cars, flickering neon signs, windows switching on and off |
+| Mansion | lightning, rain on the windows, flickering candles, a drifting ghost, a bat |
+| Sky | two layers of clouds, flocks of birds, turning wind turbines, a hot-air balloon |
+| Matrix | falling green code with glitches and a scanline |
+| Space Station | twinkling stars, shooting stars, a glowing planet, glints sweeping the solar panels, blinking beacons, a passing shuttle |
+| Crystal Mine | pulsing crystal glows, sparkles, drips from the ceiling, drifting motes, a bat |
+| Cherry Blossom Dojo | falling petals, drifting clouds, cranes, glowing paper lanterns, a breathing sun |
+| Candy Land | cotton-candy clouds, falling sprinkles, rising gummy balloons |
+| Tbilisoba | chasing festival lights, flickering windows, steam from the bath domes, a waving flag over Narikala, a cable car, sky lanterns, fireworks, falling autumn leaves, pigeons |
+
+Floors have life too: every theme has decorations on top of its floors (sand, moss, bones, ash, grass, petals, sprinkles, leaves...) and hanging from them (vines, chains, webs, icicles, garlands, wires...), and tiny critters (scarabs, frogs, penguins, crabs, mice, pigeons...) potter about on long stretches of floor and hop away when the hero comes close (`src/render/decor.ts`, `src/render/critters.ts`).
+
 ## Install as an app (PWA)
 
 Robo Runner is an installable progressive web app and plays offline after the first visit (all art and sound are generated in code, so nothing else needs the network).
@@ -53,7 +81,7 @@ Static files in `public/` are copied to the site root on build: `favicon.svg`, `
 
 - Collect all gold, then reach the door.
 - Ground (earth) can be dug, stone cannot. Pits stay open about 5 s, then refill.
-- A guard in a pit climbs out after about 2 s. If you stand on his head he stays pinned, and a refilling pit kills him. He respawns after a delay. You can run over trapped guards.
+- A guard in a pit climbs out after about 2 s (you can see it: he rises through the hole, arms up, and scrambles over the edge in the last half second; you do the same, after about a second, when you press a direction). A pit that closes before he is over the edge buries him; once he is over it he is safe. If you stand on his head he stays pinned, and a refilling pit kills him. He respawns after a delay. You can run over trapped guards.
 - Touching a guard, or being buried by a refilling pit, costs a life (3 lives, level restarts). You earn a bonus life every 5 cleared levels, up to 5 lives.
 - Zip-lines (`>` `<`): step on and you slide automatically in the arrow direction. Press Down to drop off. Guards treat them like ropes.
 - Guards never pick up gold.
@@ -69,7 +97,7 @@ Every theme has its own floor material, set in `src/render/surfaces.ts`: sand, e
 
 ## The ending and what it unlocks
 
-Clearing level 60 plays a victory cinematic (the robot walks into the treasure vault, guards cheer, fireworks, new victory music), then a results screen and the credits. The results screen shows your final score, levels cleared, gold, diamonds found, deaths, guards trapped, tools used and total time, with a rank from S to C (S: at most 1 death and 80% of diamonds; A: at most 4 deaths and 50%; B: at most 10 deaths; otherwise C). Nothing about the run's score is stored.
+Clearing level 65 plays a victory cinematic (the robot walks into the treasure vault, guards cheer, fireworks, new victory music), then a results screen and the credits. The results screen shows your final score, levels cleared, gold, diamonds found, deaths, guards trapped, tools used and total time, with a rank from S to C (S: at most 1 death and 80% of diamonds; A: at most 4 deaths and 50%; B: at most 10 deaths; otherwise C). Nothing about the run's score is stored.
 
 Clearing the game for the first time unlocks:
 
@@ -93,7 +121,7 @@ The only things saved in the browser are your options and unlock progress: the f
 
 ## Levels and themes
 
-60 levels. Levels 1-14 are hand-made, one per theme:
+60 levels. Levels 1-19 are hand-made, one per theme:
 
 | #   | Level                 | Theme    | Highlights                                                                    |
 | --- | --------------------- | -------- | ----------------------------------------------------------------------------- |
@@ -111,10 +139,15 @@ The only things saved in the browser are your options and unlock progress: the f
 | 12  | Haunted Halls         | mansion  | every tool, four guards                                                       |
 | 13  | Citadel in the Clouds | sky      | zips, rope, every tool                                                        |
 | 14  | Digital Rain          | matrix   | three zip-line data streams over stone firewalls, all four tools, five agents |
+| 15  | Orbital Docks         | space    | stone hull plates, a rope over the solar deck, a shuttle and beacons outside |
+| 16  | Geode Gallery         | crystal  | a zip-line across a glowing cavern, crystal clusters and drips |
+| 17  | Blossom Court         | dojo     | torii gate, pagoda and cherry trees; petals fall, lanterns glow |
+| 18  | Gumdrop Lane          | candy    | frosting floors, peppermint stone, a left-running zip-line, falling sprinkles |
+| 19  | Tbilisoba             | tbilisoba| Old Tbilisi at the October festival: string lights, steaming bath domes, cable car, fireworks, autumn leaves |
 
-Levels 15-60 are generated deterministically by `src/levels/generator.ts` (same seed, same level) and continue the same themes with new names. Difficulty rises smoothly over all 60 levels:
+Levels 20-65 are generated deterministically by `src/levels/generator.ts` (same seed, same level) and continue the same themes with new names. Difficulty rises smoothly over all 60 levels:
 
-|                          | Level 15 | Level 60 |
+|                          | Level 20 | Level 65 |
 | ------------------------ | -------- | -------- |
 | Guards                   | 3        | 6        |
 | Gold coins               | 8        | 13       |
@@ -148,7 +181,7 @@ O  smoke bomb   U  glue   X  bomb
 
 ## Art and audio
 
-All sprites and backgrounds are generated in code (`src/render/sprites.ts`, `backgrounds.ts`). To use real art, implement the `AssetProvider` interface in `src/render/assets.ts` (sprite keys are documented there) and pass it to `Game`. Sound effects and the background music are synthesized with the Web Audio API, so there are no audio files. Each theme has a looping chiptune track defined as data in `src/audio/tracks.ts` (lead melody, bass line, drum style), and the title screen has its own 8-bar track.
+All sprites and backgrounds are generated in code (`src/render/sprites.ts`, `backgrounds.ts`). To use real art, implement the `AssetProvider` interface in `src/render/assets.ts` (sprite keys are documented there) and pass it to `Game`. Sound effects and the background music are synthesized with the Web Audio API, so there are no audio files. Each theme has a looping chiptune track defined as data in `src/audio/tracks.ts` (lead melody, bass line, drum style), a track can add a second voice (harmony or arpeggio) and a drum fill. The title screen has two 16-bar tunes: the adventurous march (default) and a dreamy synth one (open the game with `?title=b`). The debug panel (`?debug`) has a music track picker for auditioning every track.
 
 ## Structure
 
