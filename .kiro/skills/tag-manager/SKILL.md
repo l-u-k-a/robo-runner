@@ -4,12 +4,21 @@ description: Inspects current version in the package.json, parses it and suggest
 ---
 
 # Repository tag manager
-When called upon, take the package.json, extract the version field. Parse it in a standard semver format. Make suggestion in semver format for the next version, examples:
-current | suggested
-1.0.0 | 1.0.1
-1.0.0-beta.1.0 | 1.0.0-beta.2.0
-2.0.0-rc.3.0 | 2.0.0-rc.4.0
 
-User should be able to accept your suggestion or type new one manually. If provided by user, validate it again, make sure it does not downgrade and is in valid stadard semver format.
+## Preflight
 
-After agreeing on the version itself, apply the change to the package.json > version field, ask user confirmation to proceed, create annotated tag with message "Tech: version bump to x.x.x" and push. If error occurs, notify and put a human readable response. If passwords are required, let user input.
+1. Ensure working tree is clean (git status) and highglight to user the current branch name
+2. Determine the next version by checking git tag --sort=-v:refname | head -1 and asking the user what kind of bump (major/minor/patch) if not specified.
+3. Make suggestion in semver format for the next version, examples:
+
+| Current          |     | Suggested        |
+| :--------------- | :-: | :--------------- |
+| `1.0.0`          | --> | `1.0.1`          |
+| `1.0.0-beta.1.0` | --> | `1.0.0-beta.2.0` |
+| `2.0.0-rc.3.0`   | --> | `2.0.0-rc.4.0`   |
+
+4. Ask user if suggested version is fine or accept user's input
+5. Next version should follow valid SemVer format and not be less that current.
+6. Update package.json with that version
+7. Created annotated tag of that version with message in a format: "Tech: version bump to vx.x.x
+8. Push and report any errors that may occur in human readable format
