@@ -37,7 +37,14 @@ import {
   saveSettings,
   type Settings,
 } from "./settings";
-import { TOOL_TIPS, loadTips, newToolsIn, saveTips, tutorialStep, type TipsSeen } from "./tips";
+import {
+  TOOL_TIPS,
+  loadTips,
+  newToolsIn,
+  saveTips,
+  tutorialStep,
+  type TipsSeen,
+} from "./tips";
 import type { ToolKind } from "../game/types";
 import { RANK_NOTE, RunStats, formatTime, rankFor } from "./stats";
 
@@ -173,6 +180,7 @@ export class Game {
       },
     });
     this.applySettings();
+    this.watchFullscreen();
   }
 
   // ---- settings, progress ---------------------------------------------------
@@ -193,6 +201,29 @@ export class Game {
   private changeProgress(p: Progress): void {
     this.progress = p;
     saveProgress(p);
+  }
+
+  /**
+   * A page cannot cancel the browser's own Escape-leaves-fullscreen. Where the Keyboard Lock API
+   * exists (Chrome, Edge) we lock Escape while in fullscreen: the key then reaches the game (menus
+   * and pause use it) and the browser only leaves fullscreen when Escape is held for a moment.
+   * Elsewhere (Firefox, Safari) Escape still exits fullscreen; F or the menu item toggles it.
+   */
+  private watchFullscreen(): void {
+    const kb = (
+      navigator as Navigator & {
+        keyboard?: {
+          lock?: (keys: string[]) => Promise<void>;
+          unlock?: () => void;
+        };
+      }
+    ).keyboard;
+    if (!kb?.lock) return;
+    document.addEventListener("fullscreenchange", () => {
+      if (document.fullscreenElement)
+        void kb.lock?.(["Escape"]).catch(() => undefined);
+      else kb.unlock?.();
+    });
   }
 
   private toggleFullscreen(): void {
@@ -564,7 +595,12 @@ export class Game {
       // ?climb=0.2 shows a guard 0.2 s into climbing out of a pit; add &freeze to hold the frame.
       const climb = params.get("climb");
       if (this.world && climb !== null && this.world.guards[0]) {
-        this.world.debugPitClimb(this.world.guards[0], 8, 15, Number(climb) || 0);
+        this.world.debugPitClimb(
+          this.world.guards[0],
+          8,
+          15,
+          Number(climb) || 0,
+        );
       }
       // ?exitanim=0.6 holds the portal exit 0.6 s in (the hero is put next to the door); use with &freeze.
       const exitAnim = params.get("exitanim");
@@ -675,7 +711,9 @@ export class Game {
   }
 
   private goldenHero(): boolean {
-    return this.goldenOverride ?? (this.progress.cleared && this.settings.golden);
+    return (
+      this.goldenOverride ?? (this.progress.cleared && this.settings.golden)
+    );
   }
 
   private dismissToolCard(): void {
@@ -696,7 +734,15 @@ export class Game {
       const px = (e.x + 0.5) * TILE;
       const py = (e.y + 0.5) * TILE;
       this.sfx.play("portalCollapse");
-      this.particles.burst(px, py, 26, ["#d0ff70", "#7aff3a", "#f4fff0"], 110, 0, 0.7);
+      this.particles.burst(
+        px,
+        py,
+        26,
+        ["#d0ff70", "#7aff3a", "#f4fff0"],
+        110,
+        0,
+        0.7,
+      );
       this.renderer.shake = 0.2;
     }
     if (this.exitT >= EXIT_TIME) {
@@ -814,8 +860,7 @@ export class Game {
     if (world.status === "won") {
       this.exitT = 0;
       this.sfx.play("portalIn");
-    }
-    else if (world.status === "dead") {
+    } else if (world.status === "dead") {
       if (this.flow.heroDied() === "gameOver") this.sfx.play("gameOver");
       else this.loadLevel();
     }
@@ -923,7 +968,9 @@ export class Game {
   private forcedTrack: string | null = null;
   /** The title screen's tune: "title" (march) or "title2" (dreamy); `?title=b` picks the second. */
   private titleTrack =
-    new URLSearchParams(window.location.search).get("title") === "b" ? "title2" : "title";
+    new URLSearchParams(window.location.search).get("title") === "b"
+      ? "title2"
+      : "title";
 
   private updateMusic(): void {
     const s = this.flow.state;
@@ -956,7 +1003,15 @@ export class Game {
         break;
       case "climbOut":
         // dirt kicked up at the rim as he heaves himself out
-        p.burst(px, py - TILE / 2, 7, ["#b8a890", "#8a7a68", "#6a5a48"], 34, 120, 0.45);
+        p.burst(
+          px,
+          py - TILE / 2,
+          7,
+          ["#b8a890", "#8a7a68", "#6a5a48"],
+          34,
+          120,
+          0.45,
+        );
         break;
       case "climbedOut":
         p.burst(px, py + TILE / 2 - 2, 5, ["#b8a890", "#8a7a68"], 22, 60, 0.35);

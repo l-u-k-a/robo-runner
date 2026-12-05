@@ -3,6 +3,7 @@
 A retro, sprite-style, side-view browser game in the spirit of Lode Runner. A robot digs pits with a laser, collects all the gold, avoids chasing guards and escapes through the door. Built with TypeScript, HTML Canvas and Vite.
 
 ## Play now
+
 The game is available to [play here](https://robo-runner-lovat.vercel.app/)
 
 ## Run
@@ -22,27 +23,27 @@ Dev shortcuts: open `/?level=3` (add `&notips` to hide the tutorial and tool car
 
 Every theme has moving scenery over its backdrop, kept small and dim so it never competes with the ladders, coins and guards. It is drawn every frame from the clock alone (`src/render/ambient.ts`), so it costs nothing to keep and is the same every time. If your system asks for reduced motion, it holds still.
 
-| Theme | What moves |
-| --- | --- |
-| Temple | sunset clouds, birds, drifting dust, a breathing sun |
-| Ruins | clouds, birds, sand blown along the ground |
-| Fortress | twinkling stars, shooting stars, clouds across the moon, bats, flickering torches with sparks |
-| Crypt | torch flames, green mist along the floor, a spider on a thread, wandering wisps, a bat |
-| Sanctum | twinkling stars, turning cogs, a comet, pulsing runes, rising sparks |
-| Jungle | a rushing waterfall, parrots, butterflies, fireflies, eyes that watch and blink from the leaves, falling leaves; vines hang under the floors |
-| Ice | falling snow, twinkling stars, a shimmering aurora, glints on the icicles and crystals; every floor wears a cap of snow |
-| Volcano | embers, an erupting crater with smoke, bubbling lava, a pulsing glow |
-| Atlantis | schools of fish, jellyfish, rising bubbles, shimmering light from the surface; weed grows on the floors |
-| Desert | twinkling stars, shooting stars, blown sand, a tumbleweed, a bat |
-| Cyber | search lights, flying cars, flickering neon signs, windows switching on and off |
-| Mansion | lightning, rain on the windows, flickering candles, a drifting ghost, a bat |
-| Sky | two layers of clouds, flocks of birds, turning wind turbines, a hot-air balloon |
-| Matrix | falling green code with glitches and a scanline |
-| Space Station | twinkling stars, shooting stars, a glowing planet, glints sweeping the solar panels, blinking beacons, a passing shuttle |
-| Crystal Mine | pulsing crystal glows, sparkles, drips from the ceiling, drifting motes, a bat |
-| Cherry Blossom Dojo | falling petals, drifting clouds, cranes, glowing paper lanterns, a breathing sun |
-| Candy Land | cotton-candy clouds, falling sprinkles, rising gummy balloons |
-| Tbilisoba | chasing festival lights, flickering windows, steam from the bath domes, a waving flag over Narikala, a cable car, sky lanterns, fireworks, falling autumn leaves, pigeons |
+| Theme               | What moves                                                                                                                                                                |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Temple              | sunset clouds, birds, drifting dust, a breathing sun                                                                                                                      |
+| Ruins               | clouds, birds, sand blown along the ground                                                                                                                                |
+| Fortress            | twinkling stars, shooting stars, clouds across the moon, bats, flickering torches with sparks                                                                             |
+| Crypt               | torch flames, green mist along the floor, a spider on a thread, wandering wisps, a bat                                                                                    |
+| Sanctum             | twinkling stars, turning cogs, a comet, pulsing runes, rising sparks                                                                                                      |
+| Jungle              | a rushing waterfall, parrots, butterflies, fireflies, eyes that watch and blink from the leaves, falling leaves; vines hang under the floors                              |
+| Ice                 | falling snow, twinkling stars, a shimmering aurora, glints on the icicles and crystals; every floor wears a cap of snow                                                   |
+| Volcano             | embers, an erupting crater with smoke, bubbling lava, a pulsing glow                                                                                                      |
+| Atlantis            | schools of fish, jellyfish, rising bubbles, shimmering light from the surface; weed grows on the floors                                                                   |
+| Desert              | twinkling stars, shooting stars, blown sand, a tumbleweed, a bat                                                                                                          |
+| Cyber               | search lights, flying cars, flickering neon signs, windows switching on and off                                                                                           |
+| Mansion             | lightning, rain on the windows, flickering candles, a drifting ghost, a bat                                                                                               |
+| Sky                 | two layers of clouds, flocks of birds, turning wind turbines, a hot-air balloon                                                                                           |
+| Matrix              | falling green code with glitches and a scanline                                                                                                                           |
+| Space Station       | twinkling stars, shooting stars, a glowing planet, glints sweeping the solar panels, blinking beacons, a passing shuttle                                                  |
+| Crystal Mine        | pulsing crystal glows, sparkles, drips from the ceiling, drifting motes, a bat                                                                                            |
+| Cherry Blossom Dojo | falling petals, drifting clouds, cranes, glowing paper lanterns, a breathing sun                                                                                          |
+| Candy Land          | cotton-candy clouds, falling sprinkles, rising gummy balloons                                                                                                             |
+| Tbilisoba           | chasing festival lights, flickering windows, steam from the bath domes, a waving flag over Narikala, a cable car, sky lanterns, fireworks, falling autumn leaves, pigeons |
 
 Floors have life too: every theme has decorations on top of its floors (sand, moss, bones, ash, grass, petals, sprinkles, leaves...) and hanging from them (vines, chains, webs, icicles, garlands, wires...), and tiny critters (scarabs, frogs, penguins, crabs, mice, pigeons...) potter about on long stretches of floor and hop away when the hero comes close (`src/render/decor.ts`, `src/render/critters.ts`).
 
@@ -65,18 +66,19 @@ Static files in `public/` are copied to the site root on build: `favicon.svg`, `
 
 ## Controls
 
-| Key                     | Action                                                        |
-| ----------------------- | ------------------------------------------------------------- |
-| Arrows (or WASD)        | Run, climb ladders, hang on ropes, drop down                  |
-| Left / Right on a ladder | Jump off the ladder at any height (blocked by a wall beside it) |
-| Z / X                   | Fire laser: dig a pit down-left / down-right (short cooldown) |
-| Space or C              | Use the held tool                                             |
-| P or Esc                | Pause menu: Resume, Options, Credits, Exit to title           |
-| M                       | Mute everything                                               |
-| N                       | Toggle music only                                             |
-| F                       | Toggle fullscreen                                             |
-| Enter                   | Start / continue / select in menus                            |
-| Up / Down, Left / Right | Navigate and adjust the title menu                            |
+| Key                      | Action                                                                                                                                                              |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Arrows (or WASD)         | Run, climb ladders, hang on ropes, drop down                                                                                                                        |
+| Left / Right on a ladder | Jump off the ladder at any height (blocked by a wall beside it)                                                                                                     |
+| Z / X                    | Fire laser: dig a pit down-left / down-right (short cooldown)                                                                                                       |
+| Space or C               | Use the held tool                                                                                                                                                   |
+| P or Esc                 | Pause menu: Resume, Options, Credits, Exit to title                                                                                                                 |
+| Hold Esc (fullscreen)    | In Chrome and Edge a quick Esc press stays in fullscreen (menus and pause still use it); hold it to leave. Other browsers leave fullscreen on Esc. Use F to toggle. |
+| M                        | Mute everything                                                                                                                                                     |
+| N                        | Toggle music only                                                                                                                                                   |
+| F                        | Toggle fullscreen                                                                                                                                                   |
+| Enter                    | Start / continue / select in menus                                                                                                                                  |
+| Up / Down, Left / Right  | Navigate and adjust the title menu                                                                                                                                  |
 
 ## Rules
 
@@ -125,27 +127,27 @@ The only things saved in the browser are your options and unlock progress: the f
 
 65 levels. Levels 1-19 are hand-made, one per theme:
 
-| #   | Level                 | Theme    | Highlights                                                                    |
-| --- | --------------------- | -------- | ----------------------------------------------------------------------------- |
-| 1   | Sun Temple            | temple   | ladders, digging basics                                                       |
-| 2   | Dig Site              | ruins    | rope, stone floors, shock trap                                                |
-| 3   | Iron Fortress         | fortress | zip-lines, decoy                                                              |
-| 4   | Forgotten Crypt       | crypt    | rope, EMP, boots                                                              |
-| 5   | Sanctum of Gears      | sanctum  | zip, rope, all tools                                                          |
-| 6   | Vine Canopy           | jungle   | double rope crossing                                                          |
-| 7   | Frozen Depths         | ice      | stone floors, long zip, boots                                                 |
-| 8   | Forge of Embers       | volcano  | rope forces the route, EMP                                                    |
-| 9   | Sunken Gardens        | atlantis | two opposite zip-lines, decoy                                                 |
-| 10  | Sphinx Night          | desert   | dig down as a shortcut                                                        |
-| 11  | Neon Grid             | cyber    | metal floors, two zips, EMP + decoy                                           |
-| 12  | Haunted Halls         | mansion  | every tool, four guards                                                       |
-| 13  | Citadel in the Clouds | sky      | zips, rope, every tool                                                        |
-| 14  | Digital Rain          | matrix   | three zip-line data streams over stone firewalls, all four tools, five agents |
-| 15  | Orbital Docks         | space    | stone hull plates, a rope over the solar deck, a shuttle and beacons outside |
-| 16  | Geode Gallery         | crystal  | a zip-line across a glowing cavern, crystal clusters and drips |
-| 17  | Blossom Court         | dojo     | torii gate, pagoda and cherry trees; petals fall, lanterns glow |
-| 18  | Gumdrop Lane          | candy    | frosting floors, peppermint stone, a left-running zip-line, falling sprinkles |
-| 19  | Tbilisoba             | tbilisoba| Old Tbilisi at the October festival: string lights, steaming bath domes, cable car, fireworks, autumn leaves |
+| #   | Level                 | Theme     | Highlights                                                                                                   |
+| --- | --------------------- | --------- | ------------------------------------------------------------------------------------------------------------ |
+| 1   | Sun Temple            | temple    | ladders, digging basics                                                                                      |
+| 2   | Dig Site              | ruins     | rope, stone floors, shock trap                                                                               |
+| 3   | Iron Fortress         | fortress  | zip-lines, decoy                                                                                             |
+| 4   | Forgotten Crypt       | crypt     | rope, EMP, boots                                                                                             |
+| 5   | Sanctum of Gears      | sanctum   | zip, rope, all tools                                                                                         |
+| 6   | Vine Canopy           | jungle    | double rope crossing                                                                                         |
+| 7   | Frozen Depths         | ice       | stone floors, long zip, boots                                                                                |
+| 8   | Forge of Embers       | volcano   | rope forces the route, EMP                                                                                   |
+| 9   | Sunken Gardens        | atlantis  | two opposite zip-lines, decoy                                                                                |
+| 10  | Sphinx Night          | desert    | dig down as a shortcut                                                                                       |
+| 11  | Neon Grid             | cyber     | metal floors, two zips, EMP + decoy                                                                          |
+| 12  | Haunted Halls         | mansion   | every tool, four guards                                                                                      |
+| 13  | Citadel in the Clouds | sky       | zips, rope, every tool                                                                                       |
+| 14  | Digital Rain          | matrix    | three zip-line data streams over stone firewalls, all four tools, five agents                                |
+| 15  | Orbital Docks         | space     | stone hull plates, a rope over the solar deck, a shuttle and beacons outside                                 |
+| 16  | Geode Gallery         | crystal   | a zip-line across a glowing cavern, crystal clusters and drips                                               |
+| 17  | Blossom Court         | dojo      | torii gate, pagoda and cherry trees; petals fall, lanterns glow                                              |
+| 18  | Gumdrop Lane          | candy     | frosting floors, peppermint stone, a left-running zip-line, falling sprinkles                                |
+| 19  | Tbilisoba             | tbilisoba | Old Tbilisi at the October festival: string lights, steaming bath domes, cable car, fireworks, autumn leaves |
 
 Levels 20-65 are generated deterministically by `src/levels/generator.ts` (same seed, same level) and continue the same themes with new names. Difficulty rises smoothly over all 65 levels:
 
