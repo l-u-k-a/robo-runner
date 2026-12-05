@@ -1210,3 +1210,68 @@ describe("climbing out of a pit is a visible climb, not a pop", () => {
     expect(c.mode).toBe("ground");
   });
 });
+
+describe("golden robot", () => {
+  it("runs a little faster than the normal robot", () => {
+    const dist = (golden: boolean): number => {
+      const w = makeWorld({ 14: "P" });
+      w.golden = golden;
+      const x0 = w.hero.x;
+      run(w, 1, { dx: 1, dy: 0, digLeft: false, digRight: false, useTool: false });
+      return w.hero.x - x0;
+    };
+    const normal = dist(false);
+    const gold = dist(true);
+    expect(gold).toBeGreaterThan(normal * 1.05);
+    expect(gold).toBeLessThan(normal * 1.15);
+  });
+});
+
+describe("leaping off a ladder", () => {
+  const right = { dx: 1, dy: 0, digLeft: false, digRight: false, useTool: false };
+  const left = { ...right, dx: -1 };
+  const ladderMap = (): Record<number, string> => ({
+    7: ".....H",
+    8: ".....H",
+    9: ".....H",
+    10: ".....H",
+    11: ".....H",
+    12: "#################",
+    14: "P",
+  });
+  it("works at any height, not only next to a floor", () => {
+    for (const y of [8, 8.4, 9.5, 10.6]) {
+      const w = makeWorld(ladderMap());
+      w.hero.x = 5;
+      w.hero.y = y;
+      run(w, 1.2, right);
+      expect(w.hero.x, `y=${y}`).toBeGreaterThanOrEqual(6);
+      expect(w.hero.y, `y=${y}`).toBe(11); // landed on the floor beside the ladder
+      expect(w.hero.mode).toBe("ground");
+    }
+  });
+  it("works to the left too", () => {
+    const w = makeWorld(ladderMap());
+    w.hero.x = 5;
+    w.hero.y = 9.5;
+    run(w, 1.2, left);
+    expect(w.hero.x).toBeLessThanOrEqual(4);
+    expect(w.hero.y).toBe(11);
+  });
+  it("is blocked by a wall beside the ladder", () => {
+    const w = makeWorld({ ...ladderMap(), 9: ".....H#", 10: ".....H#" });
+    w.hero.x = 5;
+    w.hero.y = 9.5;
+    run(w, 0.5, right);
+    expect(w.hero.x).toBe(5);
+    expect(w.hero.y).toBe(9.5);
+  });
+  it("climbing still wins when up is held as well", () => {
+    const w = makeWorld(ladderMap());
+    w.hero.x = 5;
+    w.hero.y = 9.5;
+    run(w, 0.2, { ...right, dy: -1 });
+    expect(w.hero.x).toBe(5);
+    expect(w.hero.y).toBeLessThan(9.5);
+  });
+});

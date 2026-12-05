@@ -22,6 +22,9 @@ export interface Char {
   trapY: number;
   zipDir: 1 | -1;
   zipCd: number;
+  /** Sideways leap off a ladder: direction (0 = none) and the column the hero is leaping to. */
+  leapDir: 0 | 1 | -1;
+  leapCol: number;
   alive: boolean;
   respawnT: number;
 }
@@ -65,6 +68,8 @@ export function newChar(kind: "hero" | "guard", x: number, y: number): Char {
     trapY: 0,
     zipDir: 1,
     zipCd: 0,
+    leapDir: 0,
+    leapCol: 0,
     alive: true,
     respawnT: 0,
   };
@@ -161,6 +166,9 @@ function groundStep(
       c.y = Math.round(c.y);
       aligned = ok = true;
     }
+    if (!ok && c.kind === "hero" && leapOffLadder(env, c, cx, inp.dx > 0 ? 1 : -1)) {
+      return doFall(env, c, dt, sp);
+    }
     if (ok) {
       const row = Math.round(c.y);
       c.facing = inp.dx > 0 ? 1 : -1;
@@ -186,6 +194,23 @@ function groundStep(
   if (moved) c.animT += dt;
 }
 
+/**
+ * The hero can let go of a ladder from any height by pressing left or right: he leaps into the
+ * next column and falls from there (landing on the ladder again, a floor, a rope...). Returns false
+ * when he is not on a ladder or the way sideways is blocked.
+ */
+function leapOffLadder(env: MoveEnv, c: Char, cx: number, dir: 1 | -1): boolean {
+  const top = Math.floor(c.y + EPS);
+  if (env.tileAt(cx, top) !== "ladder" && env.tileAt(cx, top + 1) !== "ladder") return false;
+  const col = cx + dir;
+  if (env.solid(col, top) || env.solid(col, top + 1)) return false;
+  c.x = cx;
+  c.facing = dir;
+  c.leapDir = dir;
+  c.leapCol = col;
+  c.mode = "fall";
+  return true;
+}
 /** Slides x toward the column centre; returns true when close enough to climb. */
 function alignX(c: Char, cx: number, maxMove: number): boolean {
   const d = cx - c.x;
@@ -206,6 +231,16 @@ function stopsFall(env: MoveEnv, c: Char, x: number, k: number): boolean {
 
 function doFall(env: MoveEnv, c: Char, dt: number, sp: Speeds): void {
   c.pose = "fall";
+  if (c.leapDir !== 0) {
+    // A leap off a ladder: first slide sideways at running speed, at the same height (the way was
+    // checked free), and only then fall, so he never drops past a floor edge half inside it.
+    c.x += c.leapDir * sp.run * dt;
+    if ((c.leapDir > 0 && c.x >= c.leapCol) || (c.leapDir < 0 && c.x <= c.leapCol)) {
+      c.x = c.leapCol;
+      c.leapDir = 0;
+    }
+    return;
+  }
   const cx = Math.round(c.x);
   const d = cx - c.x;
   c.x += Math.sign(d) * Math.min(Math.abs(d), 30 * dt);
