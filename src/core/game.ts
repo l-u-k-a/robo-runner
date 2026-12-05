@@ -12,6 +12,8 @@ import { GeneratedAssets, type AssetProvider } from "../render/assets";
 import { Particles } from "../render/particles";
 import {
   CREDITS_DURATION,
+  EXIT_ANIM,
+  EXIT_TIME,
   Renderer,
   type HudInfo,
   type ResultsView,
@@ -35,6 +37,8 @@ import {
   saveSettings,
   type Settings,
 } from "./settings";
+import { TOOL_TIPS, loadTips, newToolsIn, saveTips, tutorialStep, type TipsSeen } from "./tips";
+import type { ToolKind } from "../game/types";
 import { RANK_NOTE, RunStats, formatTime, rankFor } from "./stats";
 
 const INTRO_TIME = 1.4;
@@ -89,6 +93,19 @@ export class Game {
   private acc = new Accumulator(SIM_DT);
   private world: World | null = null;
   private introT = 0;
+  /** Seconds into the portal exit animation (-1 = not playing). */
+  private exitT = -1;
+  /** First-time help that has been shown (tutorial, tool cards). */
+  private tips: TipsSeen = loadTips();
+  /** Dev: `?notips` hides the tutorial and tool cards (for screenshots). */
+  private tipsOff = false;
+  /** Tool cards still to show before this level starts, and how many there were. */
+  private toolCards: ToolKind[] = [];
+  private toolCardTotal = 0;
+  /** What the hero has done so far, for the level 1 tutorial. */
+  private tut = { travelled: 0, digs: 0, coins: 0, x: 0, y: 0 };
+  /** Debug: force the golden robot on or off (null = follow the player's setting). */
+  private goldenOverride: boolean | null = null;
   /** Dev preview (`&freeze`): the level is drawn but nothing moves. */
   private frozen = false;
   private clock = 0;
@@ -131,6 +148,8 @@ export class Game {
       isMusicOn: () => this.settings.music,
       setSfx: (on) => this.changeSettings({ sfx: on }),
       setMusic: (on) => this.changeSettings({ music: on }),
+      isGolden: () => this.goldenHero(),
+      setGolden: (on) => (this.goldenOverride = on),
       levelNames: this.levels.map((l) => l.name),
       trackNames: Object.keys(TRACKS),
       setTrack: (name) => (this.forcedTrack = name),
@@ -525,6 +544,8 @@ export class Game {
     this.armAudio();
     // Dev shortcuts: ?level=3 jumps into a level, ?ending[=results|credits] previews the finale.
     const params = new URLSearchParams(window.location.search);
+    this.tipsOff = params.has("notips");
+    if (params.has("golden")) this.goldenOverride = true; // dev: preview the golden robot
     const lv = Number(params.get("level"));
     if (Number.isInteger(lv) && lv >= 1 && lv <= this.levels.length) {
       this.flow.start("campaign", lv - 1);
@@ -544,6 +565,16 @@ export class Game {
       const climb = params.get("climb");
       if (this.world && climb !== null && this.world.guards[0]) {
         this.world.debugPitClimb(this.world.guards[0], 8, 15, Number(climb) || 0);
+      }
+      // ?exitanim=0.6 holds the portal exit 0.6 s in (the hero is put next to the door); use with &freeze.
+      const exitAnim = params.get("exitanim");
+      if (this.world && exitAnim !== null) {
+        this.world.debugCollectAll();
+        const e = this.world.level.exit;
+        this.world.hero.x = e.x - 2;
+        this.world.hero.y = e.y;
+        this.world.status = "won";
+        this.exitT = Math.max(0, Number(exitAnim) || 0);
       }
       if (params.has("freeze")) this.frozen = true;
       // ?tool=bomb puts a tool in hand, adding &use fires it straight away.
@@ -620,7 +651,60 @@ export class Game {
     this.applyDebug(this.debug.state);
     this.debug.sync();
     this.introT = INTRO_TIME;
+    this.exitT = -1;
     this.particles.clear();
+    const hero = this.world.hero;
+    this.tut = { travelled: 0, digs: 0, coins: 0, x: hero.x, y: hero.y };
+    this.toolCards =
+      this.tipsOff || this.tutorialOn
+        ? []
+        : newToolsIn(this.world.level, this.tips);
+    this.toolCardTotal = this.toolCards.length;
+  }
+
+  /** Level 1 of a brand-new player's first run: the hints explain moving, digging and escaping. */
+  private get tutorialOn(): boolean {
+    return (
+      !this.tipsOff &&
+      this.flow.mode === "campaign" &&
+      this.flow.levelIndex === 0 &&
+      !this.tips.tutorial &&
+      this.progress.furthest === 0 &&
+      !this.progress.cleared
+    );
+  }
+
+  private goldenHero(): boolean {
+    return this.goldenOverride ?? (this.progress.cleared && this.settings.golden);
+  }
+
+  private dismissToolCard(): void {
+    const kind = this.toolCards.shift();
+    if (!kind) return;
+    this.tips = { ...this.tips, tools: [...this.tips.tools, kind] };
+    saveTips(this.tips);
+    this.sfx.play("menu");
+  }
+
+  /** The hero is going into the portal: arc, shrink, collapse, then the level-clear screen. */
+  private updateExit(dt: number, world: World): void {
+    const before = this.exitT;
+    this.exitT += dt;
+    const collapseAt = EXIT_ANIM.jump + EXIT_ANIM.shrink;
+    if (before < collapseAt && this.exitT >= collapseAt) {
+      const e = world.level.exit;
+      const px = (e.x + 0.5) * TILE;
+      const py = (e.y + 0.5) * TILE;
+      this.sfx.play("portalCollapse");
+      this.particles.burst(px, py, 26, ["#d0ff70", "#7aff3a", "#f4fff0"], 110, 0, 0.7);
+      this.renderer.shake = 0.2;
+    }
+    if (this.exitT >= EXIT_TIME) {
+      // Stay at the end of the animation: the robot is gone and the portal stays collapsed behind
+      // the level-clear banner. `loadLevel` resets it for the next level.
+      this.exitT = EXIT_TIME;
+      this.onLevelWon(world);
+    }
   }
 
   private heroInput(): HeroInput {
@@ -703,15 +787,34 @@ export class Game {
       return;
     }
 
+    if (this.toolCards.length > 0) {
+      // a card explains a tool this level has: the game waits for Enter
+      if (confirm) this.dismissToolCard();
+      inp.take("Space", "KeyC");
+      return;
+    }
     if (this.frozen) return;
+    if (this.exitT >= 0) {
+      this.updateExit(dt, world);
+      return;
+    }
     this.stats.tick(dt);
+    world.golden = this.goldenHero();
     world.update(dt, this.heroInput());
     for (const e of world.events.splice(0)) {
       this.stats.record(e.type);
+      if (e.type === "pitOpen") this.tut.digs++;
+      if (e.type === "gold") this.tut.coins++;
       this.onEvent(e);
     }
-
-    if (world.status === "won") this.onLevelWon(world);
+    this.tut.travelled +=
+      Math.abs(world.hero.x - this.tut.x) + Math.abs(world.hero.y - this.tut.y);
+    this.tut.x = world.hero.x;
+    this.tut.y = world.hero.y;
+    if (world.status === "won") {
+      this.exitT = 0;
+      this.sfx.play("portalIn");
+    }
     else if (world.status === "dead") {
       if (this.flow.heroDied() === "gameOver") this.sfx.play("gameOver");
       else this.loadLevel();
@@ -720,6 +823,10 @@ export class Game {
 
   private onLevelWon(world: World): void {
     const index = this.flow.levelIndex;
+    if (this.tutorialOn) {
+      this.tips = { ...this.tips, tutorial: true };
+      saveTips(this.tips);
+    }
     this.stats.levelsCleared++;
     this.flow.levelCompleted(world.score);
     if (this.flow.mode === "campaign") {
@@ -917,7 +1024,7 @@ export class Game {
     this.canvas.dataset.audio = this.sfx.context?.state ?? "none";
     this.canvas.dataset.state = this.flow.state;
     const r = this.renderer;
-    r.goldenHero = this.progress.cleared && this.settings.golden;
+    r.goldenHero = this.goldenHero();
     const state = this.flow.state;
     if (state === "win") {
       r.drawVictory(this.endT, this.particles, this.levels.length);
@@ -937,7 +1044,13 @@ export class Game {
       else r.drawTitle(this.clock, this.titleView());
       return;
     }
-    r.drawPlay(this.world, this.hud(), this.particles, this.clock);
+    r.drawPlay(
+      this.world,
+      this.hud(),
+      this.particles,
+      this.clock,
+      this.exitT >= 0 ? this.exitT : undefined,
+    );
     if (state === "paused") {
       if (this.pauseScreen === "credits")
         r.drawCredits(this.creditsT, this.particles);
@@ -967,6 +1080,25 @@ export class Game {
         this.clock,
         this.world.diff.stars,
       );
+    } else if (state === "playing" && this.toolCards.length > 0) {
+      const kind = this.toolCards[0];
+      const tip = TOOL_TIPS[kind];
+      r.drawToolCard(
+        kind,
+        tip.title,
+        tip.lines,
+        this.toolCardTotal - this.toolCards.length,
+        this.toolCardTotal,
+        this.clock,
+      );
+    } else if (state === "playing" && this.exitT < 0 && this.tutorialOn) {
+      const step = tutorialStep({
+        travelled: this.tut.travelled,
+        digs: this.tut.digs,
+        coins: this.tut.coins,
+        doorOpen: this.world.doorOpen,
+      });
+      r.drawHint(step.lines, this.clock, this.world, step.id === "escape");
     } else if (state !== "playing") {
       const extra =
         state === "gameOver" && this.flow.mode === "endless"

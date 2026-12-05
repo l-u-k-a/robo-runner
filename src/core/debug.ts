@@ -22,6 +22,9 @@ export interface DebugActions {
   isMusicOn(): boolean;
   setSfx(on: boolean): void;
   setMusic(on: boolean): void;
+  /** The golden robot skin as currently drawn, and a way to force it on or off. */
+  isGolden(): boolean;
+  setGolden(on: boolean): void;
   levelNames: string[];
   /** Every music track name, for the picker. */
   trackNames: string[];
@@ -42,6 +45,7 @@ export class DebugPanel {
   private select: HTMLSelectElement;
   private sfxBox: HTMLInputElement;
   private musicBox: HTMLInputElement;
+  private goldenBox: HTMLInputElement;
 
   constructor(private actions: DebugActions) {
     this.root = document.createElement("div");
@@ -95,7 +99,14 @@ export class DebugPanel {
     );
     this.sfxBox = sfx.querySelector("input")!;
     this.musicBox = music.querySelector("input")!;
-    this.root.append(sfx, music);
+    const golden = this.checkbox(
+      "Golden robot",
+      actions.isGolden(),
+      (v) => actions.setGolden(v),
+      false,
+    );
+    this.goldenBox = golden.querySelector("input")!;
+    this.root.append(sfx, music, golden);
 
     this.select = document.createElement("select");
     this.select.setAttribute("aria-label", "Jump to level");
@@ -174,6 +185,7 @@ export class DebugPanel {
   sync(): void {
     this.sfxBox.checked = this.actions.isSfxOn();
     this.musicBox.checked = this.actions.isMusicOn();
+    this.goldenBox.checked = this.actions.isGolden();
     if (!this.root.hidden)
       this.select.value = String(this.actions.currentLevel());
   }

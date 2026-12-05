@@ -19,6 +19,9 @@ import { drawAmbient } from "./ambient";
 import { menuLayout } from "./menuLayout";
 import type { Particles } from "./particles";
 
+/** Seconds of the portal exit: the hero jumps in, shrinks away, then the portal collapses. */
+export const EXIT_ANIM = { jump: 0.5, shrink: 0.4, collapse: 0.8 } as const;
+export const EXIT_TIME = EXIT_ANIM.jump + EXIT_ANIM.shrink + EXIT_ANIM.collapse;
 const FONT = 'bold 10px "Courier New", monospace';
 
 export interface TitleView {
@@ -178,6 +181,7 @@ export class Renderer {
     hud: HudInfo,
     particles: Particles,
     time: number,
+    exitT?: number,
   ): void {
     const g = this.g;
     g.save();
@@ -198,7 +202,7 @@ export class Renderer {
     this.drawTiles(world);
     this.drawPits(world);
     this.drawCrittersFor(world, time);
-    this.drawDoor(world, time);
+    this.drawDoor(world, time, exitT);
     this.drawPickups(world, time);
     this.drawDevices(world, time);
     if (world.debug.guards) {
@@ -207,7 +211,8 @@ export class Renderer {
           this.drawChar(guard, "guard", time, { glued: world.isGlued(guard) });
       }
     }
-    if (world.hero.alive)
+    if (exitT !== undefined) this.drawExitHero(world, exitT, time);
+    else if (world.hero.alive)
       this.drawChar(world.hero, "hero", time, { ghost: world.invulnT > 0 });
     this.drawBombs(world, time);
     this.drawSmoke(world, time);
@@ -318,7 +323,83 @@ export class Renderer {
    * The exit is a swirling portal. Sealed, it is a dark, dead ring; once every coin is collected it
    * flares up in acid green, spiralling, with sparks drifting out of it.
    */
-  private drawDoor(world: World, time: number): void {
+  /** The portal; while `exitT` runs it flares as the hero arrives and then collapses into a point. */
+  private drawDoor(world: World, time: number, exitT?: number): void {
+    if (exitT === undefined) {
+      this.drawDoorBody(world, time);
+      return;
+    }
+    const g = this.g;
+    const { x, y } = world.level.exit;
+    const cx = x * TILE + TILE / 2;
+    const cy = y * TILE + TILE / 2 - 0.5;
+    const t0 = EXIT_ANIM.jump + EXIT_ANIM.shrink;
+    const k = Math.max(0, Math.min(1, (exitT - t0) / EXIT_ANIM.collapse));
+    if (k >= 1) return;
+    // the swirl spins faster as it takes the hero in
+    const fast = time + exitT * 3;
+    g.save();
+    g.translate(cx, cy);
+    g.scale(Math.max(0.02, (1 - k) ** 2), Math.max(0.02, 1 - k));
+    g.translate(-cx, -cy);
+    this.drawDoorBody(world, fast);
+    g.restore();
+    if (exitT > EXIT_ANIM.jump * 0.6 && k < 1) {
+      // a bright flash at the core and a shock ring when it snaps shut
+      g.globalAlpha = Math.min(1, (exitT - EXIT_ANIM.jump * 0.6) * 2) * (1 - k);
+      g.fillStyle = "#f4fff0";
+      g.beginPath();
+      g.ellipse(cx, cy, 3 + 4 * (1 - k), 5 + 5 * (1 - k), 0, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+    }
+    if (k > 0) {
+      g.globalAlpha = (1 - k) * 0.9;
+      g.strokeStyle = "#d0ff70";
+      g.lineWidth = 2;
+      g.beginPath();
+      g.ellipse(cx, cy, 8 + k * 26, 11 + k * 30, 0, 0, Math.PI * 2);
+      g.stroke();
+      g.globalAlpha = 1;
+      g.lineWidth = 1;
+    }
+  }
+
+  /** The hero's leap into the portal: an arc to the door, then spinning smaller until he is gone. */
+  private drawExitHero(world: World, exitT: number, time: number): void {
+    const h = world.hero;
+    const e = world.level.exit;
+    const sx = h.x * TILE;
+    const sy = h.y * TILE;
+    const tx = e.x * TILE;
+    const ty = e.y * TILE;
+    let x = tx;
+    let y = ty;
+    let scale = 1;
+    let rot = 0;
+    if (exitT < EXIT_ANIM.jump) {
+      const k = exitT / EXIT_ANIM.jump;
+      x = sx + (tx - sx) * k;
+      y = sy + (ty - sy) * k - Math.sin(k * Math.PI) * 14;
+    } else if (exitT < EXIT_ANIM.jump + EXIT_ANIM.shrink) {
+      const k = (exitT - EXIT_ANIM.jump) / EXIT_ANIM.shrink;
+      scale = 1 - k;
+      rot = k * Math.PI * 3;
+    } else return;
+    const g = this.g;
+    const cx = x + TILE / 2;
+    const cy = y + TILE / 2;
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(rot);
+    g.scale(scale, scale);
+    g.translate(-cx, -cy);
+    const facing: 1 | -1 = tx >= sx ? 1 : -1;
+    this.drawChar({ ...h, x: x / TILE, y: y / TILE, mode: "fall", pose: "fall", facing }, "hero", time);
+    g.restore();
+  }
+
+  private drawDoorBody(world: World, time: number): void {
     const g = this.g;
     const { x, y } = world.level.exit;
     const cx = x * TILE + TILE / 2;
@@ -543,6 +624,7 @@ export class Renderer {
       this.spr(`${prefix}.${pose}.${f}`, px, py, c.facing < 0);
     }
     g.globalAlpha = 1;
+    if (who === "hero" && this.goldenHero) this.drawGoldSparkle(px, py, time);
     if (c.cough > 0) {
       g.fillStyle = "#cfd3d8";
       for (let i = 0; i < 3; i++) {
@@ -563,6 +645,34 @@ export class Renderer {
         g.fillRect(sx, sy, 2, 2);
       }
     }
+  }
+
+  /** A few twinkling stars around the golden robot, and now and then a bright glint on its head. */
+  private drawGoldSparkle(px: number, py: number, time: number): void {
+    const g = this.g;
+    const star = (x: number, y: number, arm: number, a: number): void => {
+      g.globalAlpha = a;
+      g.fillStyle = "#fff6c0";
+      g.fillRect(Math.round(x), Math.round(y), 1, 1);
+      g.fillStyle = "#ffd23a";
+      for (let i = 1; i <= arm; i++) {
+        g.fillRect(Math.round(x) - i, Math.round(y), 1, 1);
+        g.fillRect(Math.round(x) + i, Math.round(y), 1, 1);
+        g.fillRect(Math.round(x), Math.round(y) - i, 1, 1);
+        g.fillRect(Math.round(x), Math.round(y) + i, 1, 1);
+      }
+    };
+    for (let i = 0; i < 4; i++) {
+      const k = (time * 0.9 + i * 0.25) % 1; // each star lives one cycle: fade in, fade out
+      const a = Math.sin(k * Math.PI);
+      const ang = i * 2.4 + Math.floor(time * 0.9 + i * 0.25) * 1.7;
+      const x = px + TILE / 2 + Math.cos(ang) * 11;
+      const y = py + TILE / 2 + Math.sin(ang) * 11 - k * 4;
+      star(x, y, a > 0.7 ? 2 : 1, a * 0.9);
+    }
+    const glint = (time * 0.6) % 1;
+    if (glint < 0.2) star(px + 6, py + 3, 2, Math.sin((glint / 0.2) * Math.PI));
+    g.globalAlpha = 1;
   }
 
   private drawBeam(world: World): void {
@@ -1043,6 +1153,58 @@ export class Renderer {
         break;
     }
     if (extra) this.text(extra, VIEW_W / 2, VIEW_H - 20, "#c9b38a", "center");
+  }
+
+  /** A small hint box over the top of the play field (the tutorial on level 1). */
+  drawHint(lines: string[], time: number, world?: World, arrowAtExit = false): void {
+    const g = this.g;
+    g.font = FONT;
+    const w = Math.max(...lines.map((l) => l.length)) * 6 + 24;
+    const h = lines.length * 12 + 8;
+    const x = Math.round((VIEW_W - w) / 2);
+    const y = HUD_H + 4;
+    g.fillStyle = "rgba(10, 6, 2, 0.84)";
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = "#ffd23a";
+    g.lineWidth = 1;
+    g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+    lines.forEach((l, i) => this.text(l, VIEW_W / 2, y + 5 + i * 12, i === 0 ? "#ffd23a" : "#ffe9b0", "center"));
+    if (arrowAtExit && world) {
+      const { x: ex, y: ey } = world.level.exit;
+      const ax = ex * TILE + TILE / 2;
+      const ay = HUD_H + ey * TILE - 8 + Math.round(Math.sin(time * 6) * 2);
+      g.fillStyle = "#7aff3a";
+      g.beginPath();
+      g.moveTo(ax - 6, ay - 8);
+      g.lineTo(ax + 6, ay - 8);
+      g.lineTo(ax, ay + 2);
+      g.closePath();
+      g.fill();
+    }
+  }
+
+  /** The card that explains a tool the first time a level has it. */
+  drawToolCard(kind: string, title: string, lines: string[], page: number, total: number, time: number): void {
+    const g = this.g;
+    this.dim(0.82);
+    const w = 400;
+    const h = 190;
+    const x = Math.round((VIEW_W - w) / 2);
+    const y = Math.round((VIEW_H - h) / 2);
+    g.fillStyle = "#1a0f08";
+    g.fillRect(x, y, w, h);
+    g.strokeStyle = "#ffd23a";
+    g.lineWidth = 2;
+    g.strokeRect(x + 1, y + 1, w - 2, h - 2);
+    g.lineWidth = 1;
+    this.text("NEW TOOL", VIEW_W / 2, y + 12, "#7be88a", "center");
+    // the pickup, drawn twice as big
+    g.imageSmoothingEnabled = false;
+    g.drawImage(this.assets.sprite(`item.${kind}`), VIEW_W / 2 - 20, y + 32, 40, 40);
+    this.bigText(title, VIEW_W / 2, y + 80, 20, "#ffe9b0");
+    lines.forEach((l, i) => this.text(l, VIEW_W / 2, y + 112 + i * 14, "#ffe9b0", "center"));
+    if (total > 1) this.text(`${page + 1}/${total}`, x + w - 10, y + 12, "#ffd23a", "right");
+    if (Math.floor(time * 2) % 2 === 0) this.text("PRESS ENTER", VIEW_W / 2, y + h - 22, "#7be88a", "center");
   }
 
   drawIntro(name: string, index: number, time: number, stars: number): void {

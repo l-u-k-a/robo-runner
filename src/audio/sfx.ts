@@ -20,6 +20,8 @@ export type SfxName =
   | "death"
   | "doorOpen"
   | "levelClear"
+  | "portalIn"
+  | "portalCollapse"
   | "gameOver"
   | "menu"
   | "start";
@@ -191,6 +193,15 @@ export class Sfx {
         [392, 523, 659, 784].forEach((f, i) =>
           this.tone(f, 0.12, "square", 0.07, undefined, i * 0.08),
         );
+        break;
+      case "portalIn":
+        this.tone(260, 0.5, "sawtooth", 0.06, 1400);
+        this.tone(520, 0.45, "square", 0.04, 2100, 0.1);
+        break;
+      case "portalCollapse":
+        this.tone(1200, 0.7, "square", 0.07, 50);
+        this.noise(0.5, 0.1, 3000, 0.05);
+        this.tone(1760, 0.12, "triangle", 0.06, undefined, 0.7);
         break;
       case "levelClear":
         [523, 659, 784, 1046, 784, 1046].forEach((f, i) =>
