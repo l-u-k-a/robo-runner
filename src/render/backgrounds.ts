@@ -292,7 +292,8 @@ function ice(g: Ctx): void {
     tri(g, "#e8fdff", x - 4, 320 - h + 10, h - 10, 4);
   }
   // icicles (they sparkle in ambient.ts)
-  for (const x of ICE_ICICLE_XS) tri(g, "#cfeaff", x, 0, iceIcicleLength(x), 6, true);
+  for (const x of ICE_ICICLE_XS)
+    tri(g, "#cfeaff", x, 0, iceIcicleLength(x), 6, true);
 }
 
 function volcano(g: Ctx): void {
@@ -554,7 +555,8 @@ function matrix(g: Ctx): void {
 
 function space(g: Ctx): void {
   sky(g, "#02030c", "#141450");
-  for (const { x, y } of SPACE_STARS) rect(g, y % 3 === 0 ? "#bcd0ff" : "#fff", x, y, 1, 1);
+  for (const { x, y } of SPACE_STARS)
+    rect(g, y % 3 === 0 ? "#bcd0ff" : "#fff", x, y, 1, 1);
   // the planet, banded, with a ring
   const { x: px, y: py, r: pr } = SPACE_PLANET;
   disc(g, "#2a5aa8", px, py, pr);
@@ -563,7 +565,8 @@ function space(g: Ctx): void {
   g.arc(px, py, pr, 0, Math.PI * 2);
   g.clip();
   const bands = ["#3a78c8", "#2a5aa8", "#4a9ae0", "#2a4a90"];
-  for (let i = 0; i < 9; i++) rect(g, bands[i % 4], px - pr, py - pr + i * 12, pr * 2, 6);
+  for (let i = 0; i < 9; i++)
+    rect(g, bands[i % 4], px - pr, py - pr + i * 12, pr * 2, 6);
   rect(g, "#4aa05a", px - 30, py - 14, 22, 9);
   rect(g, "#4aa05a", px + 6, py + 12, 28, 8);
   // night side
@@ -600,22 +603,36 @@ function crystal(g: Ctx): void {
   silhouette(g, "#1a1034", 250, 30, 45, 61);
   // stalactites
   const r = rng(63);
-  for (let x = 6; x < W; x += 24) tri(g, "#1a1034", x, 0, 24 + Math.floor(r() * 40), 11, true);
+  for (let x = 6; x < W; x += 24)
+    tri(g, "#1a1034", x, 0, 24 + Math.floor(r() * 40), 11, true);
   // distant glowing veins
   g.globalAlpha = 0.25;
-  for (let i = 0; i < 6; i++) rect(g, CRYSTAL_HUES[i % 3], 20 + i * 90, 40 + (i % 3) * 60, 60, 1);
+  for (let i = 0; i < 6; i++)
+    rect(g, CRYSTAL_HUES[i % 3], 20 + i * 90, 40 + (i % 3) * 60, 60, 1);
   g.globalAlpha = 1;
   // crystal clusters
   for (const c of CRYSTAL_CLUSTERS) {
     const hue = CRYSTAL_HUES[c.hue];
     const down = c.y === 0;
-    for (const [dx, k, w] of [[-9, 0.6, 7], [0, 1, 9], [9, 0.7, 7]] as const) {
+    for (const [dx, k, w] of [
+      [-9, 0.6, 7],
+      [0, 1, 9],
+      [9, 0.7, 7],
+    ] as const) {
       const h = Math.round(c.h * k);
       const y0 = down ? 0 : c.y - h;
       tri(g, hue, c.x + dx, y0, h, w, down);
       // lit facet
       g.globalAlpha = 0.55;
-      tri(g, "#ffffff", c.x + dx - 2, down ? y0 : y0 + 4, Math.round(h * 0.6), 2, down);
+      tri(
+        g,
+        "#ffffff",
+        c.x + dx - 2,
+        down ? y0 : y0 + 4,
+        Math.round(h * 0.6),
+        2,
+        down,
+      );
       g.globalAlpha = 1;
     }
   }
@@ -651,7 +668,11 @@ function dojo(g: Ctx): void {
   rect(g, "#2a1a30", 30, 144, 102, 3);
   rect(g, "#c4301e", 44, 164, 74, 4);
   // cherry trees
-  for (const [x, y, s] of [[510, 190, 1], [20, 210, 0.8], [250, 230, 0.9]] as const) {
+  for (const [x, y, s] of [
+    [510, 190, 1],
+    [20, 210, 0.8],
+    [250, 230, 0.9],
+  ] as const) {
     rect(g, "#3a2230", x - 3, y, 6, 110);
     rect(g, "#3a2230", x - 18 * s, y + 20, 22 * s, 3);
     const rr = rng(x);
@@ -674,18 +695,28 @@ function dojo(g: Ctx): void {
 function candy(g: Ctx): void {
   sky(g, "#ffd0e8", "#b8e8ff");
   // ice-cream cone mountains
-  for (const [x, c] of [[90, "#f4c890"], [300, "#e8b878"], [500, "#f4c890"]] as const) {
+  for (const [x, c] of [
+    [90, "#f4c890"],
+    [300, "#e8b878"],
+    [500, "#f4c890"],
+  ] as const) {
     tri(g, c, x, 150, 150, 36, true);
-    for (let i = 0; i < 150; i += 10) rect(g, "#c89858", x - 30 + Math.round(i * 0.2), 150 + i, 1, 1);
+    for (let i = 0; i < 150; i += 10)
+      rect(g, "#c89858", x - 30 + Math.round(i * 0.2), 150 + i, 1, 1);
     disc(g, "#ff9ac8", x, 148, 26);
     disc(g, "#fff0f8", x - 8, 128, 16);
     disc(g, "#ff4a6a", x + 4, 106, 5);
   }
   // gumdrop hills
   const hills = ["#7fe0a0", "#ff9ac8", "#ffe070", "#9ac8ff"];
-  for (let i = 0; i < 9; i++) disc(g, hills[i % 4], 30 + i * 66, 290, 48 + (i % 3) * 8);
+  for (let i = 0; i < 9; i++)
+    disc(g, hills[i % 4], 30 + i * 66, 290, 48 + (i % 3) * 8);
   // lollipop trees
-  for (const [x, y, c, d] of [[170, 130, "#ff4a8a", "#fff"], [420, 160, "#4ac8ff", "#fff"], [30, 170, "#ffd040", "#fff"]] as const) {
+  for (const [x, y, c, d] of [
+    [170, 130, "#ff4a8a", "#fff"],
+    [420, 160, "#4ac8ff", "#fff"],
+    [30, 170, "#ffd040", "#fff"],
+  ] as const) {
     rect(g, "#fff", x - 1, y, 3, 160);
     disc(g, c, x, y, 20);
     for (let a = 0; a < 3; a++) {
@@ -698,7 +729,8 @@ function candy(g: Ctx): void {
   }
   // candy canes
   for (const x of [250, 360, 540]) {
-    for (let y = 150; y < 320; y += 8) rect(g, (y / 8) % 2 ? "#ff3a5a" : "#ffffff", x, y, 8, 8);
+    for (let y = 150; y < 320; y += 8)
+      rect(g, (y / 8) % 2 ? "#ff3a5a" : "#ffffff", x, y, 8, 8);
     g.strokeStyle = "#ff3a5a";
     g.lineWidth = 8;
     g.beginPath();
@@ -718,7 +750,11 @@ function tbilisoba(g: Ctx): void {
   rect(g, "#3a2a3e", 380, 150, 180, 170);
   rect(g, "#6a5060", 396, 126, 150, 28);
   for (let x = 396; x < 546; x += 10) rect(g, "#6a5060", x, 120, 6, 6);
-  for (const [x, h] of [[408, 40], [470, 52], [532, 36]] as const) {
+  for (const [x, h] of [
+    [408, 40],
+    [470, 52],
+    [532, 36],
+  ] as const) {
     rect(g, "#7a5c6c", x - 9, 150 - h, 18, h);
     tri(g, "#a0482c", x, 150 - h - 12, 12, 12);
     rect(g, "#2a1a2a", x - 1, 150 - h + 8, 3, 7);
@@ -734,7 +770,8 @@ function tbilisoba(g: Ctx): void {
     for (let by = y + 14; by < 290; by += 28) {
       rect(g, "#3a2018", x + 3, by, 26, 5); // balcony floor
       rect(g, "#4a2a1c", x + 3, by - 10, 26, 10);
-      for (let lx = x + 5; lx < x + 28; lx += 4) rect(g, "#6a3a24", lx, by - 9, 1, 8);
+      for (let lx = x + 5; lx < x + 28; lx += 4)
+        rect(g, "#6a3a24", lx, by - 9, 1, 8);
       rect(g, "#3a2018", x + 3, by - 10, 26, 1);
     }
   }
@@ -747,7 +784,8 @@ function tbilisoba(g: Ctx): void {
     g.arc(d.x, d.y + 6, d.r, Math.PI, 0);
     g.fill();
     rect(g, "#e8cf90", d.x - 1, d.y - 3, 3, 3);
-    for (let i = -d.r + 6; i < d.r - 3; i += 8) rect(g, "#2a1a14", d.x + i, d.y + 2, 2, 2);
+    for (let i = -d.r + 6; i < d.r - 3; i += 8)
+      rect(g, "#2a1a14", d.x + i, d.y + 2, 2, 2);
   }
   // string lights and bunting (the bulbs twinkle in ambient.ts)
   for (const s of TBILISI_SWAGS) {

@@ -37,7 +37,11 @@ export interface Track {
 /** The same melody moved `by` scale degrees (negative = lower, clamped at the root). */
 const shiftBars = (bars: string[], by: number): string[] =>
   bars.map((b) =>
-    [...b].map((c) => (c === "." ? c : Math.max(0, parseInt(c, 16) + by).toString(16))).join(""),
+    [...b]
+      .map((c) =>
+        c === "." ? c : Math.max(0, parseInt(c, 16) + by).toString(16),
+      )
+      .join(""),
   );
 /** Keeps every other step of a bar (an arpeggio at half speed). */
 const halfBars = (bars: string[]): string[] =>
@@ -79,7 +83,15 @@ export const TRACKS: Record<string, Track> = {
     lead2: [
       ...Array(4).fill(REST),
       ...Array(4).fill(REST),
-      ...shiftBars(["9...b.9.7...9.b.", "a...9.7.6...7.9.", "9.7.5...7.9.b.c.", "b.9.8.7.8.9.b.d."], -2),
+      ...shiftBars(
+        [
+          "9...b.9.7...9.b.",
+          "a...9.7.6...7.9.",
+          "9.7.5...7.9.b.c.",
+          "b.9.8.7.8.9.b.d.",
+        ],
+        -2,
+      ),
       "0242024202420242",
       "5025502550255025",
       "3503350335033503",
@@ -121,7 +133,12 @@ export const TRACKS: Record<string, Track> = {
       "3575753735757537",
       "68a8a86868a8a868",
       "4686864646868646",
-      ...halfBars(["0247742002477420", "3575753735757537", "68a8a86868a8a868", "4686864646868646"]),
+      ...halfBars([
+        "0247742002477420",
+        "3575753735757537",
+        "68a8a86868a8a868",
+        "4686864646868646",
+      ]),
       "2462642624626426",
       "3575753735757537",
       "4686864646868646",
@@ -145,7 +162,12 @@ export const TRACKS: Record<string, Track> = {
     bpm: 108,
     root: 40,
     scale: MINOR,
-    lead: ["0.2.4.7.9.7.4.2.", "0.3.5.7.a.7.5.3.", "2.4.6.9.b.9.6.4.", "4.7.9.b.9.7.4..."],
+    lead: [
+      "0.2.4.7.9.7.4.2.",
+      "0.3.5.7.a.7.5.3.",
+      "2.4.6.9.b.9.6.4.",
+      "4.7.9.b.9.7.4...",
+    ],
     bass: [0, 3, 5, 4],
     drums: "drive",
     leadWave: "triangle",
@@ -157,7 +179,12 @@ export const TRACKS: Record<string, Track> = {
     bpm: 84,
     root: 52,
     scale: [0, 2, 4, 7, 9], // bell-like pentatonic
-    lead: ["4...7...9...7...", "9...7...4...2...", "2...4...7...9...", "7...4...2...0..."],
+    lead: [
+      "4...7...9...7...",
+      "9...7...4...2...",
+      "2...4...7...9...",
+      "7...4...2...0...",
+    ],
     bass: [0, 3, 2, 1],
     drums: "none",
     leadWave: "triangle",
@@ -169,7 +196,12 @@ export const TRACKS: Record<string, Track> = {
     bpm: 92,
     root: 45,
     scale: [0, 2, 3, 7, 8], // hirajoshi
-    lead: ["0...2.3.....7...", "8...7...3.2.0...", "0...3...7.8.7.3.", "2...0.......3..."],
+    lead: [
+      "0...2.3.....7...",
+      "8...7...3.2.0...",
+      "0...3...7.8.7.3.",
+      "2...0.......3...",
+    ],
     bass: [0, 3, 2, 0],
     drums: "sparse",
     leadWave: "triangle",
@@ -181,7 +213,12 @@ export const TRACKS: Record<string, Track> = {
     bpm: 126,
     root: 48,
     scale: [0, 2, 4, 5, 7, 9, 11],
-    lead: ["0.2.4.5.7...4.2.", "5.7.9.a.9...7.5.", "4.5.7.9.b.9.7.4.", "7.5.4.2.0...4.0."],
+    lead: [
+      "0.2.4.5.7...4.2.",
+      "5.7.9.a.9...7.5.",
+      "4.5.7.9.b.9.7.4.",
+      "7.5.4.2.0...4.0.",
+    ],
     bass: [0, 3, 4, 0],
     drums: "march",
     leadWave: "square",

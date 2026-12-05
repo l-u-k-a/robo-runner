@@ -1027,9 +1027,11 @@ describe("guards never end up stranded or jammed", () => {
         const wayUp = nextStepToNearest(
           w,
           cur,
-          (x, y) => y < cur.y && (w.tileAt(x, y) === "ladder" || w.supported(x, y)),
+          (x, y) =>
+            y < cur.y && (w.tileAt(x, y) === "ladder" || w.supported(x, y)),
         );
-        if (wayUp) stranded.push(`${def.name} guard ${gi} at ${cur.x},${cur.y}`);
+        if (wayUp)
+          stranded.push(`${def.name} guard ${gi} at ${cur.x},${cur.y}`);
       }
     });
     expect(stranded).toEqual([]);
@@ -1081,8 +1083,10 @@ describe("climbing out of a pit is a visible climb, not a pop", () => {
     expect(landed).toBeLessThan(CFG.guardEscape + 0.1);
     // many separate frames, moving smoothly: up first, then sideways towards the hero's side
     expect(ys.length).toBeGreaterThan(CFG.climbOutTime * 60 - 4);
-    for (let i = 1; i < ys.length; i++) expect(ys[i]).toBeLessThanOrEqual(ys[i - 1] + 1e-9);
-    for (let i = 1; i < xs.length; i++) expect(xs[i]).toBeLessThanOrEqual(xs[i - 1] + 1e-9);
+    for (let i = 1; i < ys.length; i++)
+      expect(ys[i]).toBeLessThanOrEqual(ys[i - 1] + 1e-9);
+    for (let i = 1; i < xs.length; i++)
+      expect(xs[i]).toBeLessThanOrEqual(xs[i - 1] + 1e-9);
     expect(ys[0]).toBeGreaterThan(14.9);
     expect(ys.some((y) => y > 14.2 && y < 14.8)).toBe(true);
     expect(Math.min(...xs)).toBeLessThan(5);
@@ -1217,7 +1221,13 @@ describe("golden robot", () => {
       const w = makeWorld({ 14: "P" });
       w.golden = golden;
       const x0 = w.hero.x;
-      run(w, 1, { dx: 1, dy: 0, digLeft: false, digRight: false, useTool: false });
+      run(w, 1, {
+        dx: 1,
+        dy: 0,
+        digLeft: false,
+        digRight: false,
+        useTool: false,
+      });
       return w.hero.x - x0;
     };
     const normal = dist(false);
@@ -1228,7 +1238,13 @@ describe("golden robot", () => {
 });
 
 describe("leaping off a ladder", () => {
-  const right = { dx: 1, dy: 0, digLeft: false, digRight: false, useTool: false };
+  const right = {
+    dx: 1,
+    dy: 0,
+    digLeft: false,
+    digRight: false,
+    useTool: false,
+  };
   const left = { ...right, dx: -1 };
   const ladderMap = (): Record<number, string> => ({
     7: ".....H",

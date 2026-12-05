@@ -9,16 +9,16 @@ TypeScript + Canvas + Vite, no runtime dependencies. All game rules are pure Typ
 
 ## Map of the code
 
-| Area | Files |
-| --- | --- |
-| Tunable numbers | `src/game/config.ts` (`CFG`, tile/grid sizes), `src/game/difficulty.ts` (per-level scaling incl. guard awareness radius, endless mode) |
-| Rules and simulation | `src/game/world.ts` (everything that happens in a level), `src/game/movement.ts` (walk, climb, fall, zip, pit), `src/game/pathfinding.ts` (BFS used by guards and by the level-fairness tests) |
-| Levels | `src/levels/levels.ts` (hand-made ASCII maps), `src/levels/generator.ts` (seeded generator + `profileFor`), `src/levels/all.ts` (the 60 levels) |
-| Scenes, input, saving | `src/core/game.ts` (state machine glue, menus, ending), `src/core/flow.ts` (lives, score, scene states), `src/core/input.ts`, `src/core/settings.ts`, `src/core/progress.ts`, `src/core/stats.ts`, `src/core/debug.ts` (debug panel) |
-| Drawing | `src/render/renderer.ts` (all screens, HUD), `sprites.ts` (generated pixel art), `backgrounds.ts` (scenery), `surfaces.ts` (floor materials), `particles.ts`, `assets.ts` (swappable asset interface) |
-| Sound | `src/audio/sfx.ts` (effects), `music.ts` (player), `tracks.ts` (songs) |
-| Web app, SEO | `src/pwa.ts` (service-worker registration, install prompt behind the title-menu INSTALL APP item), `vite.config.ts` (generates `dist/sw.js` from `pwa/sw.template.js`), `public/` (icons, manifest, preview card, robots, sitemap), meta tags in `index.html`, generators in `scripts/` |
-| Tests | `tests/*.test.ts`, helpers in `tests/helpers.ts` (`makeWorld`, `run`, `tick`) |
+| Area                  | Files                                                                                                                                                                                                                                                                                   |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tunable numbers       | `src/game/config.ts` (`CFG`, tile/grid sizes), `src/game/difficulty.ts` (per-level scaling incl. guard awareness radius, endless mode)                                                                                                                                                  |
+| Rules and simulation  | `src/game/world.ts` (everything that happens in a level), `src/game/movement.ts` (walk, climb, fall, zip, pit), `src/game/pathfinding.ts` (BFS used by guards and by the level-fairness tests)                                                                                          |
+| Levels                | `src/levels/levels.ts` (hand-made ASCII maps), `src/levels/generator.ts` (seeded generator + `profileFor`), `src/levels/all.ts` (the 60 levels)                                                                                                                                         |
+| Scenes, input, saving | `src/core/game.ts` (state machine glue, menus, ending), `src/core/flow.ts` (lives, score, scene states), `src/core/input.ts`, `src/core/settings.ts`, `src/core/progress.ts`, `src/core/stats.ts`, `src/core/debug.ts` (debug panel)                                                    |
+| Drawing               | `src/render/renderer.ts` (all screens, HUD), `sprites.ts` (generated pixel art), `backgrounds.ts` (scenery), `surfaces.ts` (floor materials), `particles.ts`, `assets.ts` (swappable asset interface)                                                                                   |
+| Sound                 | `src/audio/sfx.ts` (effects), `music.ts` (player), `tracks.ts` (songs)                                                                                                                                                                                                                  |
+| Web app, SEO          | `src/pwa.ts` (service-worker registration, install prompt behind the title-menu INSTALL APP item), `vite.config.ts` (generates `dist/sw.js` from `pwa/sw.template.js`), `public/` (icons, manifest, preview card, robots, sitemap), meta tags in `index.html`, generators in `scripts/` |
+| Tests                 | `tests/*.test.ts`, helpers in `tests/helpers.ts` (`makeWorld`, `run`, `tick`)                                                                                                                                                                                                           |
 
 ## Workflow for any change
 
@@ -34,15 +34,15 @@ TypeScript + Canvas + Vite, no runtime dependencies. All game rules are pure Typ
 
 ## Dev shortcuts (URL query on the dev server)
 
-| Query | Effect |
-| --- | --- |
-| `?level=14` | start directly in level 14 |
-| `&debug` | open the debug panel (also `` ` `` or F2): guards on/off, invincible, sound/music, jump level, give tool |
-| `&tool=bomb&use` | put a tool in hand, `&use` fires it immediately |
-| `&collect` | collect all gold (opens the exit portal) |
-| `&pause` / `&pause=options` | open the pause menu / its options |
-| `?ending`, `?ending=results`, `?ending=credits` + `&at=7` | preview the finale starting 7 s in |
-| `&climb=0.2&freeze` | hold a frame of a guard 0.2 s into climbing out of a pit (0 = trapped, 0.5 = out); `&freeze` stops the simulation so animations can be photographed |
+| Query                                                     | Effect                                                                                                                                              |
+| --------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `?level=14`                                               | start directly in level 14                                                                                                                          |
+| `&debug`                                                  | open the debug panel (also `` ` `` or F2): guards on/off, invincible, sound/music, jump level, give tool                                            |
+| `&tool=bomb&use`                                          | put a tool in hand, `&use` fires it immediately                                                                                                     |
+| `&collect`                                                | collect all gold (opens the exit portal)                                                                                                            |
+| `&pause` / `&pause=options`                               | open the pause menu / its options                                                                                                                   |
+| `?ending`, `?ending=results`, `?ending=credits` + `&at=7` | preview the finale starting 7 s in                                                                                                                  |
+| `&climb=0.2&freeze`                                       | hold a frame of a guard 0.2 s into climbing out of a pit (0 = trapped, 0.5 = out); `&freeze` stops the simulation so animations can be photographed |
 
 Headless screenshots barely advance animations; `&at=` and the shortcuts above are how you reach states you cannot click to.
 
@@ -101,7 +101,7 @@ Tools are single-slot pickups; Space/C uses the held one. The three most recent 
 1. `src/game/types.ts`: add the id to `ToolKind`.
 2. `src/game/level.ts`: map character in `ITEM_CHARS`. Taken so far: `. # @ H - > < * $ V P G E S D M B O U X` and space.
 3. `src/game/config.ts`: constants (durations, radii, slowdowns).
-4. `src/game/world.ts`: add event names to `EventType`; state fields; a `case` in `useTool()` (return early *before* the tool is consumed when it cannot be used, for example not standing on ground); per-tick logic in `update` / `updateHazards`; effects on guards via `disabled()`, or on the hero via a timer. Lethal effects must call `killHero()`/`killGuard()`.
+4. `src/game/world.ts`: add event names to `EventType`; state fields; a `case` in `useTool()` (return early _before_ the tool is consumed when it cannot be used, for example not standing on ground); per-tick logic in `update` / `updateHazards`; effects on guards via `disabled()`, or on the hero via a timer. Lethal effects must call `killHero()`/`killGuard()`.
 5. `src/game/movement.ts`: only if a character needs new per-character state (a field on `Char` plus `newChar`).
 6. `src/render/sprites.ts`: a branch in `itemSprite` and the id in the loop list in `buildSprites`.
 7. `src/render/renderer.ts`: draw the placed object or effect in the right place in the draw order; HUD hint if it has a timer.
@@ -129,7 +129,6 @@ Design rules for tools: every effect must be bounded in time or area, must not b
 - After changing guard or hero speeds, also check `tests/gameplay.test.ts` timings; many tests run for a fixed number of seconds.
 - Do not spawn a second Vite server; reuse :5173.
 - When the user's request mixes areas (for example a tool plus a menu entry plus a new sound), do them in the order: rules and tests, then visuals, then UI, then docs, verifying after each area.
-
 
 ## Floor decor, critters, title music (added with the second batch of themes)
 

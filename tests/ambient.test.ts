@@ -2,8 +2,21 @@ import { describe, expect, it } from "vitest";
 import { THEMES as ALL_THEMES, type Theme } from "../src/game/types";
 import { LEVEL_DEFS } from "../src/levels/all";
 import { drawAmbient } from "../src/render/ambient";
-import { DECOR_VARIANTS, THEME_SURFACE, TOP_DECOR, UNDER_DECOR, isUnderDecor, spriteKeyDecor } from "../src/render/surfaces";
-import { CRATER, SCENE_H, SCENE_W, SANCTUM_GEARS, starPositions } from "../src/render/scenery";
+import {
+  DECOR_VARIANTS,
+  THEME_SURFACE,
+  TOP_DECOR,
+  UNDER_DECOR,
+  isUnderDecor,
+  spriteKeyDecor,
+} from "../src/render/surfaces";
+import {
+  CRATER,
+  SCENE_H,
+  SCENE_W,
+  SANCTUM_GEARS,
+  starPositions,
+} from "../src/render/scenery";
 
 const THEMES: readonly Theme[] = ALL_THEMES;
 
@@ -17,8 +30,12 @@ function fakeCtx() {
     get(target, prop: string) {
       if (prop in target) return target[prop];
       return (...args: unknown[]) => {
-        calls.push(`${prop}(${args.map((a) => (typeof a === "number" ? Math.round(a * 100) / 100 : String(a))).join(",")})@${alpha}`);
-        for (const a of args) if (typeof a === "number" && !Number.isFinite(a)) problems.push(`${prop} got ${a}`);
+        calls.push(
+          `${prop}(${args.map((a) => (typeof a === "number" ? Math.round(a * 100) / 100 : String(a))).join(",")})@${alpha}`,
+        );
+        for (const a of args)
+          if (typeof a === "number" && !Number.isFinite(a))
+            problems.push(`${prop} got ${a}`);
       };
     },
     set(target, prop: string, value) {
@@ -27,7 +44,11 @@ function fakeCtx() {
         alpha = value as number;
         if (!(alpha >= 0 && alpha <= 1)) problems.push(`globalAlpha ${alpha}`);
       }
-      if (prop === "fillStyle" && (typeof value !== "string" || value.includes("NaN"))) problems.push(`fillStyle ${String(value)}`);
+      if (
+        prop === "fillStyle" &&
+        (typeof value !== "string" || value.includes("NaN"))
+      )
+        problems.push(`fillStyle ${String(value)}`);
       return true;
     },
   }) as unknown as CanvasRenderingContext2D;
@@ -42,11 +63,13 @@ const frame = (theme: Theme, t: number) => {
 
 describe("moving scenery", () => {
   it("every theme has some", () => {
-    for (const theme of THEMES) expect(frame(theme, 7.3).calls.length, theme).toBeGreaterThan(10);
+    for (const theme of THEMES)
+      expect(frame(theme, 7.3).calls.length, theme).toBeGreaterThan(10);
   });
 
   it("every level's theme is covered", () => {
-    for (const d of LEVEL_DEFS) expect(() => frame(d.theme, 1), d.theme).not.toThrow();
+    for (const d of LEVEL_DEFS)
+      expect(() => frame(d.theme, 1), d.theme).not.toThrow();
   });
 
   for (const theme of THEMES) {
@@ -66,14 +89,19 @@ describe("moving scenery", () => {
       it("actually moves", () => {
         let changed = 0;
         for (const t of [1.1, 5.7, 20.3, 33.9]) {
-          if (frame(theme, t).calls.join("|") !== frame(theme, t + 0.4).calls.join("|")) changed++;
+          if (
+            frame(theme, t).calls.join("|") !==
+            frame(theme, t + 0.4).calls.join("|")
+          )
+            changed++;
         }
         expect(changed).toBeGreaterThanOrEqual(3);
       });
 
       it("stays within a drawing budget (a frame is 16 ms)", () => {
         let worst = 0;
-        for (let t = 0; t < 40; t += 0.5) worst = Math.max(worst, frame(theme, t).calls.length);
+        for (let t = 0; t < 40; t += 0.5)
+          worst = Math.max(worst, frame(theme, t).calls.length);
         expect(worst).toBeLessThan(3500);
       });
     });
@@ -116,7 +144,10 @@ describe("floor decorations", () => {
       expect(list.length, t).toBeGreaterThan(0);
       expect(new Set(list).size, t).toBe(list.length);
       for (const d of list) {
-        expect([...TOP_DECOR, ...UNDER_DECOR] as string[], `${t}: ${d}`).toContain(d);
+        expect(
+          [...TOP_DECOR, ...UNDER_DECOR] as string[],
+          `${t}: ${d}`,
+        ).toContain(d);
       }
     }
   });
@@ -133,6 +164,8 @@ describe("floor decorations", () => {
     const keys = new Set<string>();
     for (let v = -9; v < 40; v++) keys.add(spriteKeyDecor("snow", v));
     expect(keys.size).toBe(DECOR_VARIANTS);
-    expect(spriteKeyDecor("vines", -1)).toBe(`decor.vines.${DECOR_VARIANTS - 1}`);
+    expect(spriteKeyDecor("vines", -1)).toBe(
+      `decor.vines.${DECOR_VARIANTS - 1}`,
+    );
   });
 });

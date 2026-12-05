@@ -73,7 +73,15 @@ function shade(hex: string, k = 0.66): string {
 }
 
 /** One crisp rectangle, optionally translucent. */
-function px(g: Ctx, col: string, x: number, y: number, w = 1, h = 1, a = 1): void {
+function px(
+  g: Ctx,
+  col: string,
+  x: number,
+  y: number,
+  w = 1,
+  h = 1,
+  a = 1,
+): void {
   if (a <= 0) return;
   if (a !== 1) g.globalAlpha = a;
   g.fillStyle = col;
@@ -82,7 +90,14 @@ function px(g: Ctx, col: string, x: number, y: number, w = 1, h = 1, a = 1): voi
 }
 
 /** Soft round glow. */
-function glow(g: Ctx, col: string, x: number, y: number, r: number, a: number): void {
+function glow(
+  g: Ctx,
+  col: string,
+  x: number,
+  y: number,
+  r: number,
+  a: number,
+): void {
   if (a <= 0) return;
   g.globalAlpha = a;
   g.fillStyle = col;
@@ -93,7 +108,15 @@ function glow(g: Ctx, col: string, x: number, y: number, r: number, a: number): 
 }
 
 /** Four-point sparkle: a bright centre and arms of length `arm`. */
-function sparkle(g: Ctx, x: number, y: number, arm: number, a: number, col = "#ffffff", armCol = "#bff3ff"): void {
+function sparkle(
+  g: Ctx,
+  x: number,
+  y: number,
+  arm: number,
+  a: number,
+  col = "#ffffff",
+  armCol = "#bff3ff",
+): void {
   px(g, col, x, y, 1, 1, a);
   for (let i = 1; i <= arm; i++) {
     const f = a * (1 - (i - 1) / (arm + 1));
@@ -130,7 +153,14 @@ function clouds(g: Ctx, t: number, list: CloudSpec[]): void {
 }
 
 /** A tiny bird in two wing positions. `flap` in [0, 1): wings up for the first half. */
-function bird(g: Ctx, x: number, y: number, flap: number, col: string, s = 1): void {
+function bird(
+  g: Ctx,
+  x: number,
+  y: number,
+  flap: number,
+  col: string,
+  s = 1,
+): void {
   g.fillStyle = col;
   if (flap < 0.5) {
     g.fillRect(x - 3 * s, y - 2 * s, 2 * s, s);
@@ -189,7 +219,10 @@ function flyerPos(t: number, f: FlyerSpec): Point | null {
   if (k > 1) return null;
   const span = W + 50;
   const x = f.dir > 0 ? -25 + k * span : W + 25 - k * span;
-  const y = f.y + (hash(n * 13 + Math.round(f.y)) - 0.5) * (f.range ?? 24) + Math.sin(k * Math.PI * 6 + f.off) * (f.amp ?? 6);
+  const y =
+    f.y +
+    (hash(n * 13 + Math.round(f.y)) - 0.5) * (f.range ?? 24) +
+    Math.sin(k * Math.PI * 6 + f.off) * (f.amp ?? 6);
   return { x, y };
 }
 
@@ -214,7 +247,14 @@ function flock(g: Ctx, t: number, f: FlyerSpec): void {
   ];
   form.forEach(([dx, dy], i) => {
     const flap = wrap(t * (f.flap ?? 3) + i * 0.17, 1);
-    bird(g, Math.round(p.x + dx * f.dir), Math.round(p.y + dy), flap, f.col, f.s ?? 1);
+    bird(
+      g,
+      Math.round(p.x + dx * f.dir),
+      Math.round(p.y + dy),
+      flap,
+      f.col,
+      f.s ?? 1,
+    );
   });
 }
 
@@ -222,13 +262,26 @@ function flock(g: Ctx, t: number, f: FlyerSpec): void {
 function twinkle(g: Ctx, t: number, stars: Point[], col = "#ffffff"): void {
   for (let i = 0; i < stars.length; i += 2) {
     const s = stars[i];
-    const b = 0.5 + 0.5 * Math.sin(t * (0.9 + hash(i) * 1.8) + hash(i + 500) * 6.28);
-    if (b > 0.72) sparkle(g, s.x, s.y, b > 0.9 ? 2 : 1, (b - 0.6) * 1.8, col, col);
+    const b =
+      0.5 + 0.5 * Math.sin(t * (0.9 + hash(i) * 1.8) + hash(i + 500) * 6.28);
+    if (b > 0.72)
+      sparkle(g, s.x, s.y, b > 0.9 ? 2 : 1, (b - 0.6) * 1.8, col, col);
   }
 }
 
 /** Slow drifting specks (dust, pollen, plankton, sparks). Direction is set by `vy`. */
-function motes(g: Ctx, t: number, n: number, col: string, a: number, seed: number, y0: number, y1: number, vy: number, vx = 4): void {
+function motes(
+  g: Ctx,
+  t: number,
+  n: number,
+  col: string,
+  a: number,
+  seed: number,
+  y0: number,
+  y1: number,
+  vy: number,
+  vx = 4,
+): void {
   const span = y1 - y0;
   for (let i = 0; i < n; i++) {
     const x = wrap(hash(seed + i) * W + Math.sin(t * 0.5 + i) * 12 + t * vx, W);
@@ -239,7 +292,13 @@ function motes(g: Ctx, t: number, n: number, col: string, a: number, seed: numbe
 }
 
 /** A shooting star: a short bright streak across the upper sky, once per `period` seconds. */
-function shootingStar(g: Ctx, t: number, period: number, off: number, col = "#ffffff"): void {
+function shootingStar(
+  g: Ctx,
+  t: number,
+  period: number,
+  off: number,
+  col = "#ffffff",
+): void {
   const c = (t + off) / period;
   const n = Math.floor(c);
   const k = (c - n) * period;
@@ -251,16 +310,29 @@ function shootingStar(g: Ctx, t: number, period: number, off: number, col = "#ff
   const x = sx + u * 170;
   const y = sy + u * 62;
   for (let i = 0; i < 12; i++) {
-    px(g, col, x - i * 3.4, y - i * 1.25, i < 3 ? 2 : 1, i < 3 ? 2 : 1, (1 - i / 12) * (1 - u * 0.6));
+    px(
+      g,
+      col,
+      x - i * 3.4,
+      y - i * 1.25,
+      i < 3 ? 2 : 1,
+      i < 3 ? 2 : 1,
+      (1 - i / 12) * (1 - u * 0.6),
+    );
   }
 }
 
 /** A gentle up-and-down wobble for floating things (ghosts, balloons). */
-const bob = (t: number, speed: number, amp: number, ph = 0): number => Math.sin(t * speed + ph) * amp;
+const bob = (t: number, speed: number, amp: number, ph = 0): number =>
+  Math.sin(t * speed + ph) * amp;
 
 /** A torch flame that flickers. (x, y) is the same anchor the background uses for the stick. */
 function flame(g: Ctx, t: number, x: number, y: number, i: number): void {
-  const h = 6 + Math.round(1.6 * Math.sin(t * 13 + i * 1.7) + 0.7 * Math.sin(t * 31 + i * 3.1));
+  const h =
+    6 +
+    Math.round(
+      1.6 * Math.sin(t * 13 + i * 1.7) + 0.7 * Math.sin(t * 31 + i * 3.1),
+    );
   const lean = Math.round(Math.sin(t * 5 + i * 2.3));
   glow(g, "#ffb347", x + 1, y + 3, 17, 0.1 + 0.04 * Math.sin(t * 9 + i));
   px(g, "#ff9a1f", x - 1, y + 7 - h, 5, h);
@@ -273,7 +345,15 @@ function flame(g: Ctx, t: number, x: number, y: number, i: number): void {
 function flameSparks(g: Ctx, t: number, x: number, y: number, i: number): void {
   for (let j = 0; j < 2; j++) {
     const u = wrap(t * 0.7 + i * 0.37 + j * 0.5, 1);
-    px(g, "#ffb347", x + 1 + Math.sin(u * 9 + i + j) * 4, y + 2 - u * 26, 1, 1, (1 - u) * 0.8);
+    px(
+      g,
+      "#ffb347",
+      x + 1 + Math.sin(u * 9 + i + j) * 4,
+      y + 2 - u * 26,
+      1,
+      1,
+      (1 - u) * 0.8,
+    );
   }
 }
 
@@ -286,8 +366,22 @@ function temple(g: Ctx, t: number): void {
     { y: 80, s: 0.9, speed: 3.5, off: 300, col: "#f2a070", a: 0.5 },
     { y: 56, s: 0.7, speed: 7, off: 520, col: "#fbd5a4", a: 0.45 },
   ]);
-  flock(g, t, { period: 34, off: 6, y: 70, dir: 1, col: shade("#3a1a12", 1), s: 1 });
-  flyer(g, t, { period: 27, off: 19, y: 118, dir: -1, col: shade("#3a1a12", 1), s: 1 });
+  flock(g, t, {
+    period: 34,
+    off: 6,
+    y: 70,
+    dir: 1,
+    col: shade("#3a1a12", 1),
+    s: 1,
+  });
+  flyer(g, t, {
+    period: 27,
+    off: 19,
+    y: 118,
+    dir: -1,
+    col: shade("#3a1a12", 1),
+    s: 1,
+  });
   motes(g, t, 16, "#ffd9a0", 0.5, 11, 40, 290, -4);
 }
 
@@ -297,13 +391,34 @@ function ruins(g: Ctx, t: number): void {
     { y: 84, s: 0.9, speed: 4, off: 360, col: "#ffffff", a: 0.7 },
     { y: 22, s: 0.7, speed: 8, off: 560, col: "#ffffff", a: 0.6 },
   ]);
-  flock(g, t, { period: 38, off: 4, y: 58, dir: -1, col: shade("#2a2a30", 1), s: 1 });
-  flyer(g, t, { period: 29, off: 14, y: 100, dir: 1, col: shade("#2a2a30", 1) });
+  flock(g, t, {
+    period: 38,
+    off: 4,
+    y: 58,
+    dir: -1,
+    col: shade("#2a2a30", 1),
+    s: 1,
+  });
+  flyer(g, t, {
+    period: 29,
+    off: 14,
+    y: 100,
+    dir: 1,
+    col: shade("#2a2a30", 1),
+  });
   // sand carried along the ground by the wind
   for (let i = 0; i < 14; i++) {
     const x = wrap(hash(i) * W + t * (60 + hash(i + 30) * 50), W + 40) - 20;
     const y = 232 + hash(i + 60) * 80 + Math.sin(t * 2 + i) * 2;
-    px(g, shade("#fff0c8", 0.9), x, y, 4 + Math.round(hash(i + 90) * 8), 1, 0.3);
+    px(
+      g,
+      shade("#fff0c8", 0.9),
+      x,
+      y,
+      4 + Math.round(hash(i + 90) * 8),
+      1,
+      0.3,
+    );
   }
 }
 
@@ -314,8 +429,28 @@ function fortress(g: Ctx, t: number): void {
     { y: 36, s: 1.4, speed: 6, off: 100, col: "#4a4270", a: 0.5 },
     { y: 62, s: 1, speed: 4, off: 400, col: "#3a3260", a: 0.45 },
   ]);
-  flyer(g, t, { period: 21, off: 3, y: 90, dir: 1, col: "#05030a", kind: "bat", flap: 7, amp: 14, range: 40 });
-  flyer(g, t, { period: 29, off: 17, y: 120, dir: -1, col: "#05030a", kind: "bat", flap: 8, amp: 12, range: 40 });
+  flyer(g, t, {
+    period: 21,
+    off: 3,
+    y: 90,
+    dir: 1,
+    col: "#05030a",
+    kind: "bat",
+    flap: 7,
+    amp: 14,
+    range: 40,
+  });
+  flyer(g, t, {
+    period: 29,
+    off: 17,
+    y: 120,
+    dir: -1,
+    col: "#05030a",
+    kind: "bat",
+    flap: 8,
+    amp: 12,
+    range: 40,
+  });
   FORTRESS_TORCHES.forEach((p, i) => {
     flame(g, t, p.x, p.y, i);
     flameSparks(g, t, p.x, p.y, i);
@@ -333,7 +468,10 @@ function crypt(g: Ctx, t: number): void {
   glow(g, "#43ffb0", W / 2, H - 20, 220, 0.03 + 0.02 * Math.sin(t * 0.7));
   motes(g, t, 18, "#9ff5d0", 0.5, 31, 20, H - 30, -3, 2);
   // spiders let down on a thread
-  for (const [x, off] of [[300, 0], [96, 4.2]] as const) {
+  for (const [x, off] of [
+    [300, 0],
+    [96, 4.2],
+  ] as const) {
     const len = 46 + (0.5 + 0.5 * Math.sin(t * 0.45 + off)) * 56;
     px(g, "#9aaaaa", x, 0, 1, len, 0.4);
     const y = len;
@@ -351,20 +489,51 @@ function crypt(g: Ctx, t: number): void {
       const p = tt * 0.35 + i * 3.1;
       const x = 120 + i * 270 + Math.sin(p) * 70;
       const y = 150 + i * 36 + Math.sin(p * 1.7) * 24;
-      if (j === 0) glow(g, "#7affd8", x, y, 9, 0.12 + 0.05 * Math.sin(t * 3 + i));
-      px(g, "#7affd8", x, y, j === 0 ? 2 : 1, j === 0 ? 2 : 1, j === 0 ? 0.9 : 0.5 - j * 0.07);
+      if (j === 0)
+        glow(g, "#7affd8", x, y, 9, 0.12 + 0.05 * Math.sin(t * 3 + i));
+      px(
+        g,
+        "#7affd8",
+        x,
+        y,
+        j === 0 ? 2 : 1,
+        j === 0 ? 2 : 1,
+        j === 0 ? 0.9 : 0.5 - j * 0.07,
+      );
     }
   }
-  flyer(g, t, { period: 33, off: 11, y: 70, dir: 1, col: "#05100f", kind: "bat", flap: 8, amp: 10, range: 30 });
+  flyer(g, t, {
+    period: 33,
+    off: 11,
+    y: 70,
+    dir: 1,
+    col: "#05100f",
+    kind: "bat",
+    flap: 8,
+    amp: 10,
+    range: 30,
+  });
 }
 
 /** A cog turning. `ang` is its rotation; the spokes make the turning visible. */
-function gear(g: Ctx, cx: number, cy: number, rad: number, col: string, ang: number): void {
+function gear(
+  g: Ctx,
+  cx: number,
+  cy: number,
+  rad: number,
+  col: string,
+  ang: number,
+): void {
   const body = shade(col, 0.62);
   g.fillStyle = body;
   for (let a = 0; a < 12; a++) {
     const th = ang + (a / 12) * Math.PI * 2;
-    g.fillRect(Math.round(cx + Math.cos(th) * rad) - 3, Math.round(cy + Math.sin(th) * rad) - 3, 7, 7);
+    g.fillRect(
+      Math.round(cx + Math.cos(th) * rad) - 3,
+      Math.round(cy + Math.sin(th) * rad) - 3,
+      7,
+      7,
+    );
   }
   g.beginPath();
   g.arc(cx, cy, rad - 2, 0, Math.PI * 2);
@@ -397,7 +566,15 @@ function sanctum(g: Ctx, t: number): void {
     const x = W + 20 - u * (W + 80);
     const y = sy + u * 150;
     for (let i = 0; i < 26; i++) {
-      px(g, i < 8 ? "#f0d8ff" : "#b05cff", x + i * 3.3, y - i * 1.65, i < 6 ? 2 : 1, i < 6 ? 2 : 1, (1 - i / 26) * 0.85);
+      px(
+        g,
+        i < 8 ? "#f0d8ff" : "#b05cff",
+        x + i * 3.3,
+        y - i * 1.65,
+        i < 6 ? 2 : 1,
+        i < 6 ? 2 : 1,
+        (1 - i / 26) * 0.85,
+      );
     }
     glow(g, "#e8c0ff", x, y, 7, 0.25);
     px(g, "#ffffff", x - 1, y - 1, 3, 3);
@@ -416,16 +593,47 @@ function jungle(g: Ctx, t: number): void {
   // the waterfall: streaks of white water and spray at the foot
   for (let i = 0; i < 10; i++) {
     const x = WATERFALL.x + 1 + hash(i) * (WATERFALL.w - 3);
-    const y = WATERFALL.y + wrap(t * (70 + hash(i + 7) * 50) + hash(i + 20) * WATERFALL.h, WATERFALL.h - 10);
+    const y =
+      WATERFALL.y +
+      wrap(
+        t * (70 + hash(i + 7) * 50) + hash(i + 20) * WATERFALL.h,
+        WATERFALL.h - 10,
+      );
     px(g, "#ffffff", x, y, 1, 9, 0.55);
   }
   for (let i = 0; i < 5; i++) {
     const u = wrap(t * 0.8 + i * 0.2, 1);
-    px(g, "#e8ffff", WATERFALL.x - 4 + hash(i + 40) * 40, WATERFALL.y + WATERFALL.h - 6 - u * 14, 2, 2, (1 - u) * 0.4);
+    px(
+      g,
+      "#e8ffff",
+      WATERFALL.x - 4 + hash(i + 40) * 40,
+      WATERFALL.y + WATERFALL.h - 6 - u * 14,
+      2,
+      2,
+      (1 - u) * 0.4,
+    );
   }
   // birds in the canopy
-  flyer(g, t, { period: 17, off: 2, y: 56, dir: 1, col: shade("#ff5a3a", 1), s: 1, flap: 6, amp: 8 });
-  flyer(g, t, { period: 23, off: 12, y: 96, dir: -1, col: shade("#3ac8ff", 1), s: 1, flap: 6, amp: 8 });
+  flyer(g, t, {
+    period: 17,
+    off: 2,
+    y: 56,
+    dir: 1,
+    col: shade("#ff5a3a", 1),
+    s: 1,
+    flap: 6,
+    amp: 8,
+  });
+  flyer(g, t, {
+    period: 23,
+    off: 12,
+    y: 96,
+    dir: -1,
+    col: shade("#3ac8ff", 1),
+    s: 1,
+    flap: 6,
+    amp: 8,
+  });
   // butterflies
   for (let i = 0; i < 3; i++) {
     const x = wrap(hash(i + 3) * W + t * (9 + i * 3), W + 30) - 15;
@@ -478,7 +686,15 @@ function ice(g: Ctx, t: number): void {
     const y = 50 + Math.sin(x / 40 + t * 0.5) * 22;
     const a = 0.05 + 0.05 * Math.sin(t * 0.9 + x / 55);
     px(g, "#5dffb0", x, y + 4, 6, 18, a);
-    px(g, "#b05cff", x, y + 34 + Math.sin(x / 25 + t * 0.7) * 10, 6, 14, a * 0.8);
+    px(
+      g,
+      "#b05cff",
+      x,
+      y + 34 + Math.sin(x / 25 + t * 0.7) * 10,
+      6,
+      14,
+      a * 0.8,
+    );
   }
   // sparkles on the icicle tips and crystal peaks
   const tips: Point[] = [
@@ -497,24 +713,47 @@ function ice(g: Ctx, t: number): void {
   for (let i = 0; i < 40; i++) {
     const y = wrap(t * (16 + hash(i + 5) * 22) + hash(i + 40) * H, H + 6) - 3;
     const x = hash(i) * W + Math.sin(t * 0.8 + i * 1.7) * 14 - t * 4;
-    px(g, "#ffffff", wrap(x, W), y, i % 3 === 0 ? 2 : 1, i % 3 === 0 ? 2 : 1, 0.85);
+    px(
+      g,
+      "#ffffff",
+      wrap(x, W),
+      y,
+      i % 3 === 0 ? 2 : 1,
+      i % 3 === 0 ? 2 : 1,
+      0.85,
+    );
   }
 }
 
 function volcano(g: Ctx, t: number): void {
-  glow(g, "#ff7a1a", CRATER.x, CRATER.y + 2, 46, 0.09 + 0.06 * Math.sin(t * 3.1));
+  glow(
+    g,
+    "#ff7a1a",
+    CRATER.x,
+    CRATER.y + 2,
+    46,
+    0.09 + 0.06 * Math.sin(t * 3.1),
+  );
   // smoke from the crater
   for (let i = 0; i < 7; i++) {
     const u = wrap(t * 0.17 + i / 7, 1);
     const r = 3 + u * 10;
-    glow(g, u < 0.3 ? "#6a2a1a" : "#2c2024", CRATER.x + u * 46 + Math.sin(u * 6 + i) * 5, CRATER.y - u * 78, r, (1 - u) * 0.34 * clamp01(u * 8));
+    glow(
+      g,
+      u < 0.3 ? "#6a2a1a" : "#2c2024",
+      CRATER.x + u * 46 + Math.sin(u * 6 + i) * 5,
+      CRATER.y - u * 78,
+      r,
+      (1 - u) * 0.34 * clamp01(u * 8),
+    );
   }
   // an eruption every few seconds
   const period = 8.5;
   const k = wrap(t + 2, period);
   if (k < 1.5) {
     const n = Math.floor((t + 2) / period);
-    if (k < 0.25) glow(g, "#ffd23a", CRATER.x, CRATER.y, 30, 0.25 * (1 - k / 0.25));
+    if (k < 0.25)
+      glow(g, "#ffd23a", CRATER.x, CRATER.y, 30, 0.25 * (1 - k / 0.25));
     for (let j = 0; j < 16; j++) {
       const vx = (hash(n * 31 + j) - 0.5) * 80;
       const vy = -(80 + hash(n * 31 + j + 50) * 70);
@@ -532,7 +771,15 @@ function volcano(g: Ctx, t: number): void {
   }
   // the lava moving and bubbling
   for (let k2 = 0; k2 < 5; k2++) {
-    px(g, "#ffd23a", wrap(t * (12 + k2 * 4) + k2 * 120, W + 90) - 90, 296 + k2 * 5, 80, 2, 0.2);
+    px(
+      g,
+      "#ffd23a",
+      wrap(t * (12 + k2 * 4) + k2 * 120, W + 90) - 90,
+      296 + k2 * 5,
+      80,
+      2,
+      0.2,
+    );
   }
   for (let i = 0; i < 6; i++) {
     const period2 = 2.4 + hash(i) * 1.8;
@@ -551,10 +798,18 @@ function volcano(g: Ctx, t: number): void {
 }
 
 /** A small fish: facing right when dir is 1. */
-function fish(g: Ctx, x: number, y: number, dir: 1 | -1, col: string, t: number): void {
+function fish(
+  g: Ctx,
+  x: number,
+  y: number,
+  dir: 1 | -1,
+  col: string,
+  t: number,
+): void {
   const wag = Math.floor(t * 8 + x * 0.05) % 2;
   const c = shade(col, 0.85);
-  const f = (dx: number, dy: number, w: number, h: number, cc = c): void => px(g, cc, x + (dir > 0 ? dx : -dx - w + 1), y + dy, w, h);
+  const f = (dx: number, dy: number, w: number, h: number, cc = c): void =>
+    px(g, cc, x + (dir > 0 ? dx : -dx - w + 1), y + dy, w, h);
   f(-4, 0, 8, 4);
   f(-3, -1, 5, 1);
   f(-8, 1 + wag, 3, 2);
@@ -577,7 +832,14 @@ function atlantis(g: Ctx, t: number): void {
     g.globalAlpha = 1;
   }
   // schools of fish
-  const schools: { y: number; dir: 1 | -1; speed: number; col: string; n: number; off: number }[] = [
+  const schools: {
+    y: number;
+    dir: 1 | -1;
+    speed: number;
+    col: string;
+    n: number;
+    off: number;
+  }[] = [
     { y: 88, dir: 1, speed: 26, col: "#ffb02a", n: 4, off: 0 },
     { y: 150, dir: -1, speed: 20, col: "#5df0ff", n: 3, off: 260 },
     { y: 230, dir: 1, speed: 32, col: "#ffe066", n: 3, off: 400 },
@@ -603,7 +865,15 @@ function atlantis(g: Ctx, t: number): void {
     g.globalAlpha = 1;
     for (let k = -2; k <= 2; k++) {
       for (let j = 0; j < 9; j++) {
-        px(g, "#ffc8ff", x + k * 3 + Math.sin(t * 2 + k + j * 0.5 + i) * 1.6, y + 1 + j, 1, 1, 0.55 - j * 0.05);
+        px(
+          g,
+          "#ffc8ff",
+          x + k * 3 + Math.sin(t * 2 + k + j * 0.5 + i) * 1.6,
+          y + 1 + j,
+          1,
+          1,
+          0.55 - j * 0.05,
+        );
       }
     }
   }
@@ -645,12 +915,25 @@ function desert(g: Ctx, t: number): void {
     }
     px(g, col, x - 1, y - 1, 3, 3);
   }
-  flyer(g, t, { period: 41, off: 20, y: 110, dir: -1, col: "#0a0614", kind: "bat", flap: 6, amp: 6, range: 30 });
+  flyer(g, t, {
+    period: 41,
+    off: 20,
+    y: 110,
+    dir: -1,
+    col: "#0a0614",
+    kind: "bat",
+    flap: 6,
+    amp: 6,
+    range: 30,
+  });
 }
 
 function cyber(g: Ctx, t: number): void {
   // search lights sweeping the sky
-  for (const [sx, ph] of [[60, 0], [500, 2]] as const) {
+  for (const [sx, ph] of [
+    [60, 0],
+    [500, 2],
+  ] as const) {
     const a = -Math.PI / 2 + Math.sin(t * 0.45 + ph) * 0.55;
     g.globalAlpha = 0.07;
     g.fillStyle = "#aef4ff";
@@ -667,11 +950,18 @@ function cyber(g: Ctx, t: number): void {
   px(g, "#ff2ad4", 66, 36, 98, 41, drop ? 0 : 0.04 + 0.03 * hum);
   px(g, "#2af0ff", 396, 56, 78, 48, drop ? 0 : 0.03 + 0.02 * hum);
   if (drop) {
-    for (const [x, y, w, h] of [[70, 40, 90, 3], [70, 70, 90, 3], [70, 40, 3, 33], [157, 40, 3, 33]] as const) px(g, "#150834", x, y, w, h, 0.85);
+    for (const [x, y, w, h] of [
+      [70, 40, 90, 3],
+      [70, 70, 90, 3],
+      [70, 40, 3, 33],
+      [157, 40, 3, 33],
+    ] as const)
+      px(g, "#150834", x, y, w, h, 0.85);
   }
   // windows switching on and off
   for (let i = 0; i < 18; i++) {
-    const wx = 28 * Math.floor(hash(i) * 20) + 3 + 6 * Math.floor(hash(i + 7) * 4);
+    const wx =
+      28 * Math.floor(hash(i) * 20) + 3 + 6 * Math.floor(hash(i + 7) * 4);
     const wy = 190 + Math.floor(hash(i + 13) * 9) * 10;
     if (Math.sin(t * (0.5 + hash(i + 20)) + hash(i + 30) * 6.28) > 0.25) {
       px(g, hash(i + 40) > 0.5 ? "#ff2ad4" : "#2af0ff", wx, wy, 3, 4, 0.9);
@@ -690,14 +980,24 @@ function cyber(g: Ctx, t: number): void {
     px(g, "#2af0ff", x - 4 * c.dir, y + 2, 9, 1, 0.3);
     px(g, "#0a0a1e", x - 3, y, 7, 2);
     px(g, "#ffffff", x + (c.dir > 0 ? 3 : -3), y, 1, 1);
-    if (Math.floor(t * 3 + c.off) % 2 === 0) px(g, "#ff3a2a", x + (c.dir > 0 ? -3 : 3), y, 1, 1);
+    if (Math.floor(t * 3 + c.off) % 2 === 0)
+      px(g, "#ff3a2a", x + (c.dir > 0 ? -3 : 3), y, 1, 1);
   }
 }
 
 function mansion(g: Ctx, t: number): void {
   // lightning outside, twice in quick succession every ~11 seconds
   const m = wrap(t + 3, 11);
-  const flash = m < 0.07 ? 1 : m < 0.14 ? 0.15 : m < 0.26 ? 0.9 : m < 0.5 ? 0.9 * (1 - (m - 0.26) / 0.24) : 0;
+  const flash =
+    m < 0.07
+      ? 1
+      : m < 0.14
+        ? 0.15
+        : m < 0.26
+          ? 0.9
+          : m < 0.5
+            ? 0.9 * (1 - (m - 0.26) / 0.24)
+            : 0;
   for (const wx of MANSION_WINDOWS) {
     if (flash > 0) {
       px(g, "#eef2ff", wx + 4, 64, 22, 142, flash * 0.55);
@@ -712,7 +1012,9 @@ function mansion(g: Ctx, t: number): void {
     // rain running down the panes
     for (let i = 0; i < 7; i++) {
       const x = wx + 5 + hash(wx + i) * 46;
-      const y = 62 + wrap(t * (110 + hash(wx + i + 9) * 70) + hash(wx + i + 20) * 150, 140);
+      const y =
+        62 +
+        wrap(t * (110 + hash(wx + i + 9) * 70) + hash(wx + i + 20) * 150, 140);
       px(g, "#cfd8ff", x, y, 1, 5, 0.35);
     }
   }
@@ -730,11 +1032,30 @@ function mansion(g: Ctx, t: number): void {
   const ga = 0.18 + 0.06 * Math.sin(t * 1.3);
   px(g, "#e8eaff", gx - 6, gy, 13, 12, ga);
   px(g, "#e8eaff", gx - 4, gy - 3, 9, 3, ga);
-  for (let i = 0; i < 4; i++) px(g, "#e8eaff", gx - 6 + i * 4, gy + 12, 3, 2 + Math.floor(Math.sin(t * 3 + i) + 1), ga);
+  for (let i = 0; i < 4; i++)
+    px(
+      g,
+      "#e8eaff",
+      gx - 6 + i * 4,
+      gy + 12,
+      3,
+      2 + Math.floor(Math.sin(t * 3 + i) + 1),
+      ga,
+    );
   px(g, "#10101c", gx - 3, gy + 3, 2, 3, 0.6);
   px(g, "#10101c", gx + 2, gy + 3, 2, 3, 0.6);
   motes(g, t, 12, "#c8c0ff", 0.4, 51, 20, H - 20, -3, 2);
-  flyer(g, t, { period: 27, off: 9, y: 56, dir: -1, col: "#05030a", kind: "bat", flap: 8, amp: 10, range: 30 });
+  flyer(g, t, {
+    period: 27,
+    off: 9,
+    y: 56,
+    dir: -1,
+    col: "#05030a",
+    kind: "bat",
+    flap: 8,
+    amp: 10,
+    range: 30,
+  });
 }
 
 function sky(g: Ctx, t: number): void {
@@ -748,15 +1069,36 @@ function sky(g: Ctx, t: number): void {
     { y: 168, s: 1.3, speed: 11, off: 80, col: "#ffffff", a: 0.8 },
     { y: 262, s: 1.5, speed: 8, off: 330, col: "#ffffff", a: 0.8 },
   ]);
-  flock(g, t, { period: 30, off: 7, y: 70, dir: 1, col: shade("#243044", 1), s: 1 });
-  flock(g, t, { period: 44, off: 25, y: 190, dir: -1, col: shade("#243044", 1), s: 1 });
+  flock(g, t, {
+    period: 30,
+    off: 7,
+    y: 70,
+    dir: 1,
+    col: shade("#243044", 1),
+    s: 1,
+  });
+  flock(g, t, {
+    period: 44,
+    off: 25,
+    y: 190,
+    dir: -1,
+    col: shade("#243044", 1),
+    s: 1,
+  });
   // turning rotors
   SKY_TURBINES.forEach((x, i) => {
     const ang = t * (0.9 + i * 0.12) + i * 1.3;
     for (let b = 0; b < 3; b++) {
       const th = ang + (b * Math.PI * 2) / 3;
       for (let d = 3; d <= TURBINE_BLADE; d += 2) {
-        px(g, shade("#e8eef5", 0.8), x + 1 + Math.cos(th) * d, TURBINE_HUB_Y + Math.sin(th) * d, d < 14 ? 2 : 1, d < 14 ? 2 : 1);
+        px(
+          g,
+          shade("#e8eef5", 0.8),
+          x + 1 + Math.cos(th) * d,
+          TURBINE_HUB_Y + Math.sin(th) * d,
+          d < 14 ? 2 : 1,
+          d < 14 ? 2 : 1,
+        );
       }
     }
   });
@@ -787,7 +1129,15 @@ function matrix(g: Ctx, t: number): void {
       const col = j === 0 ? "#d8ffe0" : j < 3 ? "#4aff80" : "#1fae4a";
       // a glyph: three or four strokes picked from the seed
       px(g, col, x + Math.floor(hash(seed) * 3), y, 2, 1, a);
-      px(g, col, x + 1, y + 2 + Math.floor(hash(seed + 1) * 2), 1 + Math.floor(hash(seed + 2) * 3), 1, a);
+      px(
+        g,
+        col,
+        x + 1,
+        y + 2 + Math.floor(hash(seed + 1) * 2),
+        1 + Math.floor(hash(seed + 2) * 3),
+        1,
+        a,
+      );
       px(g, col, x + Math.floor(hash(seed + 3) * 4), y + 4, 1, 3, a);
       if (hash(seed + 4) > 0.5) px(g, col, x, y + 7, 3, 1, a);
     }
@@ -795,13 +1145,29 @@ function matrix(g: Ctx, t: number): void {
   // a scanline creeping down and the odd glitch
   px(g, "#2aff7a", 0, wrap(t * 26, H), W, 1, 0.07);
   const gl = Math.floor(t * 8);
-  if (hash(gl) > 0.93) px(g, "#2aff7a", 0, 20 + hash(gl + 1) * (H - 40), W, 2 + Math.floor(hash(gl + 2) * 6), 0.12);
+  if (hash(gl) > 0.93)
+    px(
+      g,
+      "#2aff7a",
+      0,
+      20 + hash(gl + 1) * (H - 40),
+      W,
+      2 + Math.floor(hash(gl + 2) * 6),
+      0.12,
+    );
 }
 
 function space(g: Ctx, t: number): void {
   twinkle(g, t, SPACE_STARS);
   shootingStar(g, t, 17, 3);
-  glow(g, "#6aa8ff", SPACE_PLANET.x, SPACE_PLANET.y, SPACE_PLANET.r + 14, 0.05 + 0.02 * Math.sin(t * 0.8));
+  glow(
+    g,
+    "#6aa8ff",
+    SPACE_PLANET.x,
+    SPACE_PLANET.y,
+    SPACE_PLANET.r + 14,
+    0.05 + 0.02 * Math.sin(t * 0.8),
+  );
   // a glint sweeping across the solar panels
   const gx = wrap(t * 50, W + 120) - 60;
   for (const px0 of [30, 210, 390]) {
@@ -829,12 +1195,27 @@ function crystal(g: Ctx, t: number): void {
   CRYSTAL_CLUSTERS.forEach((c, i) => {
     const hue = CRYSTAL_HUES[c.hue];
     const a = 0.08 + 0.05 * Math.sin(t * 1.1 + i * 1.7);
-    glow(g, hue, c.x, c.y === 0 ? c.h * 0.6 : c.y - c.h * 0.5, 26 + c.h * 0.2, a);
+    glow(
+      g,
+      hue,
+      c.x,
+      c.y === 0 ? c.h * 0.6 : c.y - c.h * 0.5,
+      26 + c.h * 0.2,
+      a,
+    );
     // a sparkle that visits each cluster in turn
     const k = wrap(t * 0.45 + i * 0.37, 1);
     if (k < 0.3) {
       const sy = c.y === 0 ? c.h * 0.5 : c.y - c.h * 0.7;
-      sparkle(g, c.x - 6 + Math.round(hash(i) * 12), sy, k < 0.15 ? 2 : 1, 1 - k * 3, "#ffffff", shade(hue, 1));
+      sparkle(
+        g,
+        c.x - 6 + Math.round(hash(i) * 12),
+        sy,
+        k < 0.15 ? 2 : 1,
+        1 - k * 3,
+        "#ffffff",
+        shade(hue, 1),
+      );
     }
   });
   // drips from the ceiling
@@ -844,22 +1225,63 @@ function crystal(g: Ctx, t: number): void {
     if (u < 0.8) px(g, "#9ac8ff", x, 20 + u * u * 250, 1, 2, 0.6);
   }
   motes(g, t, 22, "#d8a8ff", 0.5, 41, 20, H - 20, -3, 2);
-  flyer(g, t, { period: 26, off: 7, y: 70, dir: -1, col: "#05030a", kind: "bat", flap: 8, amp: 10, range: 30 });
+  flyer(g, t, {
+    period: 26,
+    off: 7,
+    y: 70,
+    dir: -1,
+    col: "#05030a",
+    kind: "bat",
+    flap: 8,
+    amp: 10,
+    range: 30,
+  });
 }
 function dojo(g: Ctx, t: number): void {
-  glow(g, "#fff0d0", DOJO_SUN.x, DOJO_SUN.y, DOJO_SUN.r + 12, 0.07 + 0.03 * Math.sin(t));
+  glow(
+    g,
+    "#fff0d0",
+    DOJO_SUN.x,
+    DOJO_SUN.y,
+    DOJO_SUN.r + 12,
+    0.07 + 0.03 * Math.sin(t),
+  );
   clouds(g, t, [
     { y: 44, s: 1.2, speed: 4, off: 80, col: "#ffd8e0", a: 0.55 },
     { y: 120, s: 0.9, speed: 3, off: 380, col: "#e8c0e0", a: 0.5 },
   ]);
-  flock(g, t, { period: 36, off: 9, y: 80, dir: 1, col: shade("#3a2230", 1), s: 1 });
-  DOJO_LANTERNS.forEach((p, i) => glow(g, "#ffd070", p.x + 1, p.y + 7, 14, 0.12 + 0.04 * Math.sin(t * 3 + i * 2)));
+  flock(g, t, {
+    period: 36,
+    off: 9,
+    y: 80,
+    dir: 1,
+    col: shade("#3a2230", 1),
+    s: 1,
+  });
+  DOJO_LANTERNS.forEach((p, i) =>
+    glow(
+      g,
+      "#ffd070",
+      p.x + 1,
+      p.y + 7,
+      14,
+      0.12 + 0.04 * Math.sin(t * 3 + i * 2),
+    ),
+  );
   // cherry blossom petals tumbling down on the wind
   for (let i = 0; i < 34; i++) {
     const u = wrap(t * (14 + hash(i) * 12) + hash(i + 40) * H, H + 20) - 10;
     const x = wrap(hash(i + 80) * W + t * 12 + Math.sin(t * 1.3 + i) * 14, W);
     const flip = Math.sin(t * 3 + i) > 0;
-    px(g, i % 2 ? "#ffc0d4" : "#ffe0ea", x, u, flip ? 2 : 1, flip ? 1 : 2, 0.85);
+    px(
+      g,
+      i % 2 ? "#ffc0d4" : "#ffe0ea",
+      x,
+      u,
+      flip ? 2 : 1,
+      flip ? 1 : 2,
+      0.85,
+    );
   }
 }
 function candy(g: Ctx, t: number): void {
@@ -904,21 +1326,38 @@ function tbilisoba(g: Ctx, t: number): void {
   TBILISI_DOMES.forEach((d, i) => {
     for (let j = 0; j < 4; j++) {
       const u = wrap(t * 0.35 + j * 0.25 + i * 0.13, 1);
-      px(g, "#f0e8e0", d.x + Math.sin(u * 7 + j + i) * 5, d.y - 6 - u * 38, 3 + Math.round(u * 3), 2 + Math.round(u * 2), (1 - u) * 0.28);
+      px(
+        g,
+        "#f0e8e0",
+        d.x + Math.sin(u * 7 + j + i) * 5,
+        d.y - 6 - u * 38,
+        3 + Math.round(u * 3),
+        2 + Math.round(u * 2),
+        (1 - u) * 0.28,
+      );
     }
   });
   // the flag over Narikala: white with a red cross, rippling
   for (let x = 0; x < 12; x++) {
     const wave = Math.round(Math.sin(t * 5 - x * 0.7) * (x / 6));
     px(g, "#f4f0e8", NARIKALA_FLAG.x + x, NARIKALA_FLAG.y - 12 + wave, 1, 8);
-    if (x === 5 || x === 6) px(g, "#d02a2a", NARIKALA_FLAG.x + x, NARIKALA_FLAG.y - 12 + wave, 1, 8);
+    if (x === 5 || x === 6)
+      px(g, "#d02a2a", NARIKALA_FLAG.x + x, NARIKALA_FLAG.y - 12 + wave, 1, 8);
     px(g, "#d02a2a", NARIKALA_FLAG.x + x, NARIKALA_FLAG.y - 9 + wave, 1, 2);
   }
   // the cable car climbing to the ridge and sliding back
   px(g, "#1a1018", CABLE.x0, CABLE.y0, 1, 1);
   for (let i = 0; i <= 40; i++) {
     const u = i / 40;
-    px(g, "#1a1018", CABLE.x0 + (CABLE.x1 - CABLE.x0) * u, CABLE.y0 + (CABLE.y1 - CABLE.y0) * u, 1, 1, 0.5);
+    px(
+      g,
+      "#1a1018",
+      CABLE.x0 + (CABLE.x1 - CABLE.x0) * u,
+      CABLE.y0 + (CABLE.y1 - CABLE.y0) * u,
+      1,
+      1,
+      0.5,
+    );
   }
   const k = 0.5 - 0.5 * Math.cos(t * 0.18);
   const cx = CABLE.x0 + (CABLE.x1 - CABLE.x0) * k;
@@ -950,7 +1389,15 @@ function tbilisoba(g: Ctx, t: number): void {
       for (let i = 0; i < 18; i++) {
         const a = (i / 18) * Math.PI * 2;
         const d = 6 + u * 26;
-        px(g, col, bx + Math.cos(a) * d, by + Math.sin(a) * d + u * u * 10, 2, 2, (1 - u) * 0.9);
+        px(
+          g,
+          col,
+          bx + Math.cos(a) * d,
+          by + Math.sin(a) * d + u * u * 10,
+          2,
+          2,
+          (1 - u) * 0.9,
+        );
       }
       glow(g, col, bx, by, 24, (1 - u) * 0.1);
     }
@@ -959,11 +1406,21 @@ function tbilisoba(g: Ctx, t: number): void {
   const leaf = ["#d8602a", "#e8a030", "#b83a20", "#e8c850"];
   for (let i = 0; i < 24; i++) {
     const y = wrap(t * (12 + hash(i) * 12) + hash(i + 40) * H, H + 20) - 10;
-    const x = wrap(hash(i + 80) * W + t * 9 + Math.sin(t * 1.6 + i * 1.4) * 16, W);
+    const x = wrap(
+      hash(i + 80) * W + t * 9 + Math.sin(t * 1.6 + i * 1.4) * 16,
+      W,
+    );
     const flip = Math.sin(t * 3.2 + i) > 0;
     px(g, leaf[i % 4], x, y, flip ? 3 : 2, flip ? 2 : 3, 0.9);
   }
-  flock(g, t, { period: 40, off: 11, y: 70, dir: -1, col: shade("#1a1018", 1), s: 1 });
+  flock(g, t, {
+    period: 40,
+    off: 11,
+    y: 70,
+    dir: -1,
+    col: shade("#1a1018", 1),
+    s: 1,
+  });
 }
 const AMBIENT: Record<Theme, (g: Ctx, t: number) => void> = {
   temple,

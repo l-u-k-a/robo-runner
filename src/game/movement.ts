@@ -166,7 +166,11 @@ function groundStep(
       c.y = Math.round(c.y);
       aligned = ok = true;
     }
-    if (!ok && c.kind === "hero" && leapOffLadder(env, c, cx, inp.dx > 0 ? 1 : -1)) {
+    if (
+      !ok &&
+      c.kind === "hero" &&
+      leapOffLadder(env, c, cx, inp.dx > 0 ? 1 : -1)
+    ) {
       return doFall(env, c, dt, sp);
     }
     if (ok) {
@@ -199,9 +203,15 @@ function groundStep(
  * next column and falls from there (landing on the ladder again, a floor, a rope...). Returns false
  * when he is not on a ladder or the way sideways is blocked.
  */
-function leapOffLadder(env: MoveEnv, c: Char, cx: number, dir: 1 | -1): boolean {
+function leapOffLadder(
+  env: MoveEnv,
+  c: Char,
+  cx: number,
+  dir: 1 | -1,
+): boolean {
   const top = Math.floor(c.y + EPS);
-  if (env.tileAt(cx, top) !== "ladder" && env.tileAt(cx, top + 1) !== "ladder") return false;
+  if (env.tileAt(cx, top) !== "ladder" && env.tileAt(cx, top + 1) !== "ladder")
+    return false;
   const col = cx + dir;
   if (env.solid(col, top) || env.solid(col, top + 1)) return false;
   c.x = cx;
@@ -235,7 +245,10 @@ function doFall(env: MoveEnv, c: Char, dt: number, sp: Speeds): void {
     // A leap off a ladder: first slide sideways at running speed, at the same height (the way was
     // checked free), and only then fall, so he never drops past a floor edge half inside it.
     c.x += c.leapDir * sp.run * dt;
-    if ((c.leapDir > 0 && c.x >= c.leapCol) || (c.leapDir < 0 && c.x <= c.leapCol)) {
+    if (
+      (c.leapDir > 0 && c.x >= c.leapCol) ||
+      (c.leapDir < 0 && c.x <= c.leapCol)
+    ) {
       c.x = c.leapCol;
       c.leapDir = 0;
     }

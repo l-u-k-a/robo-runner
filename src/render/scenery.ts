@@ -15,10 +15,15 @@ export interface Point {
 }
 
 /** Star positions. The seeds, counts and heights match the star loops in `backgrounds.ts`. */
-export function starPositions(seed: number, count: number, maxY: number): Point[] {
+export function starPositions(
+  seed: number,
+  count: number,
+  maxY: number,
+): Point[] {
   const r = rng(seed);
   const out: Point[] = [];
-  for (let i = 0; i < count; i++) out.push({ x: Math.floor(r() * SCENE_W), y: Math.floor(r() * maxY) });
+  for (let i = 0; i < count; i++)
+    out.push({ x: Math.floor(r() * SCENE_W), y: Math.floor(r() * maxY) });
   return out;
 }
 
@@ -28,8 +33,14 @@ export const ICE_STARS = starPositions(22, 60, 150);
 export const DESERT_STARS = starPositions(45, 90, 170);
 
 /** Wall torches: the stick is drawn into the background, the flame is animated. */
-export const FORTRESS_TORCHES: Point[] = [60, 180, 300, 420, 540].map((x) => ({ x, y: 130 }));
-export const CRYPT_TORCHES: Point[] = [80, 230, 380, 530].map((x) => ({ x, y: 180 }));
+export const FORTRESS_TORCHES: Point[] = [60, 180, 300, 420, 540].map((x) => ({
+  x,
+  y: 130,
+}));
+export const CRYPT_TORCHES: Point[] = [80, 230, 380, 530].map((x) => ({
+  x,
+  y: 180,
+}));
 
 /** Floating candles in the mansion (same random stream as the original background). */
 export const MANSION_CANDLES: Point[] = (() => {
@@ -83,9 +94,16 @@ export const SPACE_STARS = starPositions(311, 90, SCENE_H);
 /** The planet outside the viewport. */
 export const SPACE_PLANET = { x: 440, y: 96, r: 52 };
 /** Beacon lights along the station's truss. */
-export const SPACE_BEACONS: Point[] = [60, 150, 240, 330, 420, 510].map((x) => ({ x, y: 197 }));
+export const SPACE_BEACONS: Point[] = [60, 150, 240, 330, 420, 510].map(
+  (x) => ({ x, y: 197 }),
+);
 /** Glowing crystal clusters of the mine (base centre, height, hue index). */
-export const CRYSTAL_CLUSTERS: { x: number; y: number; h: number; hue: number }[] = [
+export const CRYSTAL_CLUSTERS: {
+  x: number;
+  y: number;
+  h: number;
+  hue: number;
+}[] = [
   { x: 40, y: 320, h: 70, hue: 0 },
   { x: 130, y: 320, h: 46, hue: 1 },
   { x: 250, y: 320, h: 84, hue: 2 },
@@ -115,7 +133,10 @@ export const TBILISI_SWAGS = [
   { x0: 270, x1: 540, y: 168, sag: 20 },
 ];
 /** Light bulbs along a swag, i = 0..n-1. */
-export const swagPoint = (s: (typeof TBILISI_SWAGS)[number], u: number): Point => ({
+export const swagPoint = (
+  s: (typeof TBILISI_SWAGS)[number],
+  u: number,
+): Point => ({
   x: s.x0 + (s.x1 - s.x0) * u,
   y: s.y + Math.sin(u * Math.PI) * s.sag,
 });
@@ -131,7 +152,8 @@ export const TBILISI_DOMES = [
 export const TBILISI_WINDOWS: Point[] = (() => {
   const r = rng(402);
   const out: Point[] = [];
-  for (let i = 0; i < 16; i++) out.push({ x: 230 + Math.floor(r() * 310), y: 200 + Math.floor(r() * 90) });
+  for (let i = 0; i < 16; i++)
+    out.push({ x: 230 + Math.floor(r() * 310), y: 200 + Math.floor(r() * 90) });
   return out;
 })();
 export const TBILISI_STARS = starPositions(331, 36, 80);

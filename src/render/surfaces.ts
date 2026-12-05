@@ -27,12 +27,35 @@ export type StoneStyle = "stone" | "armor" | "peppermint";
  * floor (drawn 5 px above the tile), "under" ones hang from its underside.
  */
 export const TOP_DECOR = [
-  "snow", "algae", "sand", "moss", "bones", "ash", "grass", "cactus", "petals",
-  "sprinkles", "shards", "leaves", "rubble", "neon", "data", "runes", "rug",
+  "snow",
+  "algae",
+  "sand",
+  "moss",
+  "bones",
+  "ash",
+  "grass",
+  "cactus",
+  "petals",
+  "sprinkles",
+  "shards",
+  "leaves",
+  "rubble",
+  "neon",
+  "data",
+  "runes",
+  "rug",
 ] as const;
 export const UNDER_DECOR = [
-  "vines", "chains", "webs", "drips", "icicles", "garland", "stalactites",
-  "wires", "syrup", "lanterns",
+  "vines",
+  "chains",
+  "webs",
+  "drips",
+  "icicles",
+  "garland",
+  "stalactites",
+  "wires",
+  "syrup",
+  "lanterns",
 ] as const;
 export type TopDecor = (typeof TOP_DECOR)[number];
 export type UnderDecor = (typeof UNDER_DECOR)[number];
@@ -86,7 +109,11 @@ export const THEME_SURFACE: Record<Theme, Surface> = {
   space: { ground: "hull", stone: "armor", decor: ["neon", "wires"] },
   crystal: { ground: "ore", stone: "stone", decor: ["shards", "stalactites"] },
   dojo: { ground: "planks", stone: "stone", decor: ["petals", "lanterns"] },
-  candy: { ground: "frosting", stone: "peppermint", decor: ["sprinkles", "syrup"] },
+  candy: {
+    ground: "frosting",
+    stone: "peppermint",
+    decor: ["sprinkles", "syrup"],
+  },
   tbilisoba: { ground: "cobble", stone: "stone", decor: ["leaves", "garland"] },
 };
 

@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { MENU_MAX_STEP, MENU_MIN_STEP, menuLayout } from "../src/render/menuLayout";
+import {
+  MENU_MAX_STEP,
+  MENU_MIN_STEP,
+  menuLayout,
+} from "../src/render/menuLayout";
 import { VIEW_H } from "../src/game/config";
 
 // The title menu is laid out between these two lines (see Renderer.drawTitle).

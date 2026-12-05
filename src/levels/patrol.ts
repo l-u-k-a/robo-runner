@@ -29,13 +29,19 @@ export function patrolInfo(def: LevelDef): PatrolInfo[] {
     let diggable = 0;
     for (let x = seg.x0; x <= seg.x1; x++) {
       const t = w.tileAt(x, seg.y);
-      if (t === "ladder" || isHang(t) || w.tileAt(x, seg.y + 1) === "ladder") exits++;
+      if (t === "ladder" || isHang(t) || w.tileAt(x, seg.y + 1) === "ladder")
+        exits++;
       if (w.baseTile(x, seg.y + 1) === "ground") diggable++;
     }
     // An open end (a gap, not a wall) is a drop the hero can use to leave.
     if (seg.x0 > 0 && !w.solid(seg.x0 - 1, seg.y)) exits++;
     if (seg.x1 < COLS - 1 && !w.solid(seg.x1 + 1, seg.y)) exits++;
-    return { guard: { x: g.x, y: g.y }, cells: seg.x1 - seg.x0 + 1, exits, diggable };
+    return {
+      guard: { x: g.x, y: g.y },
+      cells: seg.x1 - seg.x0 + 1,
+      exits,
+      diggable,
+    };
   });
 }
 
@@ -49,10 +55,13 @@ export function patrolIssues(def: LevelDef): string[] {
   const out: string[] = [];
   for (const p of patrolInfo(def)) {
     const at = `${def.name}: guard at ${p.guard.x},${p.guard.y}`;
-    if (p.cells < MIN_PATROL_CELLS) out.push(`${at} patrols only ${p.cells} cells`);
+    if (p.cells < MIN_PATROL_CELLS)
+      out.push(`${at} patrols only ${p.cells} cells`);
     const needExits = p.cells >= WIDE_PATROL_CELLS ? 1 : MIN_PATROL_EXITS;
-    if (p.exits < needExits) out.push(`${at} has only ${p.exits} way(s) off its platform`);
-    if (p.diggable < MIN_PATROL_DIGGABLE) out.push(`${at} has only ${p.diggable} diggable floor cell(s)`);
+    if (p.exits < needExits)
+      out.push(`${at} has only ${p.exits} way(s) off its platform`);
+    if (p.diggable < MIN_PATROL_DIGGABLE)
+      out.push(`${at} has only ${p.diggable} diggable floor cell(s)`);
   }
   return out;
 }

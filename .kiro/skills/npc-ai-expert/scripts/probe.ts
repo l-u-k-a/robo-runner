@@ -34,7 +34,9 @@ function levelIndex(spec: string | undefined): number {
   if (!spec) return 0;
   const n = Number(spec);
   if (Number.isInteger(n) && n >= 1 && n <= LEVEL_DEFS.length) return n - 1;
-  const i = LEVEL_DEFS.findIndex((d) => d.name.toLowerCase() === spec.toLowerCase());
+  const i = LEVEL_DEFS.findIndex(
+    (d) => d.name.toLowerCase() === spec.toLowerCase(),
+  );
   if (i < 0) throw new Error(`no level "${spec}"`);
   return i;
 }
@@ -48,7 +50,10 @@ function heroSpot(w: World, spec: string | undefined): Pos {
 }
 
 function makeWorld(i: number): World {
-  const w = new World(parseLevel(LEVEL_DEFS[i]), difficultyFor(i, LEVEL_DEFS.length));
+  const w = new World(
+    parseLevel(LEVEL_DEFS[i]),
+    difficultyFor(i, LEVEL_DEFS.length),
+  );
   w.debug.invincible = true;
   return w;
 }
@@ -67,7 +72,10 @@ it("probe", () => {
     if (mode === "trace") trace();
     else census();
   } finally {
-    writeFileSync(env.PROBE_OUT ?? "/tmp/ai-probe.txt", lines.join("\n") + "\n");
+    writeFileSync(
+      env.PROBE_OUT ?? "/tmp/ai-probe.txt",
+      lines.join("\n") + "\n",
+    );
   }
 }, 600_000);
 
@@ -98,8 +106,16 @@ function trace(): void {
     if (idx === gi) used = r;
     return r;
   };
-  log(`trace: #${li + 1} ${w.level.name}, guard ${gi}, hero parked at ${spot.x},${spot.y}`);
-  log(w.level.tiles.length ? LEVEL_DEFS[li].map.map((r, y) => `${String(y).padStart(2)} ${r}`).join("\n") : "");
+  log(
+    `trace: #${li + 1} ${w.level.name}, guard ${gi}, hero parked at ${spot.x},${spot.y}`,
+  );
+  log(
+    w.level.tiles.length
+      ? LEVEL_DEFS[li].map
+          .map((r, y) => `${String(y).padStart(2)} ${r}`)
+          .join("\n")
+      : "",
+  );
   let last = "";
   let repeats = 0;
   for (let t = 0; t < seconds * 60; t++) {
@@ -149,7 +165,8 @@ function census(): void {
       w.hero.y = spot.y;
       w.update(SIM_DT, NO_INPUT);
       w.events.length = 0;
-      if (t === lastSec) w.guards.forEach((g, i) => (startPos[i] = { x: g.x, y: g.y }));
+      if (t === lastSec)
+        w.guards.forEach((g, i) => (startPos[i] = { x: g.x, y: g.y }));
       if (t > lastSec) {
         w.guards.forEach((g, i) => {
           path[i] += Math.hypot(g.x - prev[i].x, g.y - prev[i].y);
@@ -173,20 +190,52 @@ function census(): void {
         return;
       }
       if (floor === heroFloor) onHeroFloor++;
-      const net = startPos[i] ? Math.hypot(g.x - startPos[i]!.x, g.y - startPos[i]!.y) : 0;
-      if (b?.alert && g.stun <= 0 && g.cough <= 0 && path[i] < 0.2 && floor !== heroFloor) issues.push(`STUCK    ${at} (alert, not moving)`);
-      else if (b?.alert && path[i] > 4 && net < 0.3 && floor !== heroFloor) issues.push(`JITTER   ${at} (moved ${path[i].toFixed(1)} tiles, got nowhere)`);
+      const net = startPos[i]
+        ? Math.hypot(g.x - startPos[i]!.x, g.y - startPos[i]!.y)
+        : 0;
+      if (
+        b?.alert &&
+        g.stun <= 0 &&
+        g.cough <= 0 &&
+        path[i] < 0.2 &&
+        floor !== heroFloor
+      )
+        issues.push(`STUCK    ${at} (alert, not moving)`);
+      else if (b?.alert && path[i] > 4 && net < 0.3 && floor !== heroFloor)
+        issues.push(
+          `JITTER   ${at} (moved ${path[i].toFixed(1)} tiles, got nowhere)`,
+        );
       const cur = { x: Math.round(g.x), y: Math.round(g.y) };
       if (floor > heroFloor + 1) {
-        const up = nextStepToNearest(w, cur, (x, y) => y <= heroFloor && (w.tileAt(x, y) === "ladder" || w.supported(x, y)));
-        if (up) issues.push(`STRANDED ${at} (a way up exists, hero is on row ${heroFloor})`);
+        const up = nextStepToNearest(
+          w,
+          cur,
+          (x, y) =>
+            y <= heroFloor &&
+            (w.tileAt(x, y) === "ladder" || w.supported(x, y)),
+        );
+        if (up)
+          issues.push(
+            `STRANDED ${at} (a way up exists, hero is on row ${heroFloor})`,
+          );
       }
-      if (home && spot.y > home.y && Math.hypot(home.x - spot.x, home.y - spot.y) > CFG.closeChase + 3 && floor > home.y + 1) {
-        issues.push(`LURED?   ${at} (posted at ${home.x},${home.y} above a far hero; check whether its patrol passes within closeChase)`);
+      if (
+        home &&
+        spot.y > home.y &&
+        Math.hypot(home.x - spot.x, home.y - spot.y) > CFG.closeChase + 3 &&
+        floor > home.y + 1
+      ) {
+        issues.push(
+          `LURED?   ${at} (posted at ${home.x},${home.y} above a far hero; check whether its patrol passes within closeChase)`,
+        );
       }
     });
   });
-  log(`census: hero parked at "${env.HERO ?? "exit"}" for ${seconds}s on ${LEVEL_DEFS.length} levels`);
-  log(`guards alive ${guards}: caught the hero ${caught}, on his floor ${onHeroFloor}; AI+sim cost ${((ms / (LEVEL_DEFS.length * seconds * 60)) * 1000).toFixed(0)} us/frame`);
+  log(
+    `census: hero parked at "${env.HERO ?? "exit"}" for ${seconds}s on ${LEVEL_DEFS.length} levels`,
+  );
+  log(
+    `guards alive ${guards}: caught the hero ${caught}, on his floor ${onHeroFloor}; AI+sim cost ${((ms / (LEVEL_DEFS.length * seconds * 60)) * 1000).toFixed(0)} us/frame`,
+  );
   log(issues.length ? issues.join("\n") : "no issues");
 }

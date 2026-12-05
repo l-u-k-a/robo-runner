@@ -4,7 +4,13 @@ import { join, relative, sep } from "node:path";
 import { defineConfig, type Plugin } from "vite";
 
 /** Files that are on the site but not needed to play, so they are not precached. */
-const SKIP = new Set(["sw.js", "robots.txt", "sitemap.xml", "og-image.png", "screenshot-wide.png"]);
+const SKIP = new Set([
+  "sw.js",
+  "robots.txt",
+  "sitemap.xml",
+  "og-image.png",
+  "screenshot-wide.png",
+]);
 
 function listFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -31,13 +37,18 @@ function serviceWorker(): Plugin {
         .filter((f) => !SKIP.has(f))
         .sort();
       const hash = createHash("sha256");
-      for (const f of files) hash.update(f).update(readFileSync(join(outDir, f)));
+      for (const f of files)
+        hash.update(f).update(readFileSync(join(outDir, f)));
       const version = hash.digest("hex").slice(0, 12);
-      const urls = ["/", ...files.filter((f) => f !== "index.html").map((f) => `/${f}`)];
+      const urls = [
+        "/",
+        ...files.filter((f) => f !== "index.html").map((f) => `/${f}`),
+      ];
       const sw = readFileSync("pwa/sw.template.js", "utf8")
         .replaceAll("__VERSION__", version)
         .replaceAll("__PRECACHE__", JSON.stringify(urls, null, 2));
-      if (sw.includes("__")) throw new Error("sw.js: a __PLACEHOLDER__ was left unreplaced");
+      if (sw.includes("__"))
+        throw new Error("sw.js: a __PLACEHOLDER__ was left unreplaced");
       writeFileSync(join(outDir, "sw.js"), sw);
       this.info?.(`sw.js: version ${version}, ${urls.length} files precached`);
     },

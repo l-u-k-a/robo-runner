@@ -136,7 +136,8 @@ export const STARTLE_RANGE = 3;
 
 function hashStr(s: string): number {
   let h = 2166136261;
-  for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619);
+  for (let i = 0; i < s.length; i++)
+    h = Math.imul(h ^ s.charCodeAt(i), 16777619);
   return h >>> 0;
 }
 
@@ -157,7 +158,8 @@ export function planCritters(tiles: Tile[][], seedText: string): Critter[] {
   for (let y = 1; y < ROWS; y++) {
     let x = 0;
     while (x < COLS) {
-      const ok = (cx: number): boolean => solid(tiles[y][cx]) && tiles[y - 1][cx] === "empty";
+      const ok = (cx: number): boolean =>
+        solid(tiles[y][cx]) && tiles[y - 1][cx] === "empty";
       if (!ok(x)) {
         x++;
         continue;
@@ -190,7 +192,10 @@ export function planCritters(tiles: Tile[][], seedText: string): Critter[] {
 }
 
 /** Where a critter is at time `t`: a slow back-and-forth walk with pauses. Returns x of its centre and direction. */
-export function critterPose(c: Critter, t: number): { x: number; face: 1 | -1; walking: boolean } {
+export function critterPose(
+  c: Critter,
+  t: number,
+): { x: number; face: 1 | -1; walking: boolean } {
   const mid = (c.min + c.max) / 2;
   const span = Math.min(30, (c.max - c.min) / 2 - 4);
   const a = t * c.speed + c.phase;
@@ -198,10 +203,21 @@ export function critterPose(c: Critter, t: number): { x: number; face: 1 | -1; w
   // Flatten the ends of the wave so it rests for a moment before turning.
   const eased = Math.max(-1, Math.min(1, wave * 1.6));
   const vel = Math.cos(a) * (Math.abs(wave * 1.6) < 1 ? 1 : 0);
-  return { x: mid + eased * span, face: Math.cos(a) >= 0 ? 1 : -1, walking: vel !== 0 };
+  return {
+    x: mid + eased * span,
+    face: Math.cos(a) >= 0 ? 1 : -1,
+    walking: vel !== 0,
+  };
 }
 
-function drawSprite(g: Ctx, sp: Species, cx: number, bottom: number, face: 1 | -1, lift: number): void {
+function drawSprite(
+  g: Ctx,
+  sp: Species,
+  cx: number,
+  bottom: number,
+  face: 1 | -1,
+  lift: number,
+): void {
   const h = sp.rows.length;
   const w = sp.rows[0].length;
   const left = Math.round(cx - w / 2);
@@ -226,7 +242,13 @@ function drawSprite(g: Ctx, sp: Species, cx: number, bottom: number, face: 1 | -
 }
 
 /** Draws the level's critters. `t` is the (possibly frozen) animation clock. */
-export function drawCritters(g: Ctx, world: CritterWorld, plan: Critter[], theme: Theme, t: number): void {
+export function drawCritters(
+  g: Ctx,
+  world: CritterWorld,
+  plan: Critter[],
+  theme: Theme,
+  t: number,
+): void {
   const sp = SPECIES[theme];
   for (const c of plan) {
     const p = critterPose(c, t);

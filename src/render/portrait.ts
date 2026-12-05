@@ -10,13 +10,27 @@ const px = (g: Ctx, col: string, x: number, y: number): void => {
   g.fillRect(x, y, 1, 1);
 };
 
-const rect = (g: Ctx, col: string, x: number, y: number, w: number, h: number): void => {
+const rect = (
+  g: Ctx,
+  col: string,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void => {
   g.fillStyle = col;
   g.fillRect(x, y, w, h);
 };
 
 /** Pixel ellipse (no anti-aliasing). */
-function ell(g: Ctx, col: string, cx: number, cy: number, rx: number, ry: number): void {
+function ell(
+  g: Ctx,
+  col: string,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+): void {
   g.fillStyle = col;
   for (let y = Math.floor(cy - ry); y <= Math.ceil(cy + ry); y++) {
     for (let x = Math.floor(cx - rx); x <= Math.ceil(cx + rx); x++) {
@@ -27,13 +41,29 @@ function ell(g: Ctx, col: string, cx: number, cy: number, rx: number, ry: number
   }
 }
 
-function ellOutlined(g: Ctx, col: string, outline: string, cx: number, cy: number, rx: number, ry: number): void {
+function ellOutlined(
+  g: Ctx,
+  col: string,
+  outline: string,
+  cx: number,
+  cy: number,
+  rx: number,
+  ry: number,
+): void {
   ell(g, outline, cx, cy, rx + 1, ry + 1);
   ell(g, col, cx, cy, rx, ry);
 }
 
 /** Thick pixel line. */
-function line(g: Ctx, col: string, x0: number, y0: number, x1: number, y1: number, th: number): void {
+function line(
+  g: Ctx,
+  col: string,
+  x0: number,
+  y0: number,
+  x1: number,
+  y1: number,
+  th: number,
+): void {
   const steps = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0));
   g.fillStyle = col;
   for (let i = 0; i <= steps; i++) {
@@ -136,7 +166,8 @@ export function buildPortrait(): HTMLCanvasElement {
   ellOutlined(g, HAIR_W, HAIR_OUT, 23, 21, 10, 13);
   rect(g, HAIR_OUT, 12, 26, 24, 14);
   rect(g, HAIR_W, 13, 26, 22, 13);
-  for (let i = 0; i < 7; i++) rect(g, "#4a3444", 14 + i * 3, 24 + (i % 3) * 3, 1, 7);
+  for (let i = 0; i < 7; i++)
+    rect(g, "#4a3444", 14 + i * 3, 24 + (i % 3) * 3, 1, 7);
 
   for (let y = 31; y < PORTRAIT_H; y++) {
     const xl = Math.round(12 - (y - 31) * 0.3);
@@ -201,7 +232,12 @@ export function buildPortrait(): HTMLCanvasElement {
   px(g, "#ffd23a", 33, 28); // ring
 
   // little sparkles, like the gold coins
-  for (const [x, y] of [[5, 6], [58, 8], [8, 40], [57, 42]] as const) {
+  for (const [x, y] of [
+    [5, 6],
+    [58, 8],
+    [8, 40],
+    [57, 42],
+  ] as const) {
     px(g, "#ffffff", x, y);
     px(g, "#fff3b0", x - 1, y);
     px(g, "#fff3b0", x + 1, y);

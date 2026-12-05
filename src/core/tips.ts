@@ -13,7 +13,15 @@ export interface TipsSeen {
 
 export const DEFAULT_TIPS: TipsSeen = { tutorial: false, tools: [] };
 const KEY = "robo-runner.tips";
-const ALL_KINDS: ToolKind[] = ["shock", "decoy", "emp", "boots", "smoke", "glue", "bomb"];
+const ALL_KINDS: ToolKind[] = [
+  "shock",
+  "decoy",
+  "emp",
+  "boots",
+  "smoke",
+  "glue",
+  "bomb",
+];
 
 type ReadStore = Pick<Storage, "getItem">;
 type WriteStore = Pick<Storage, "setItem">;
@@ -23,7 +31,9 @@ export function loadTips(store?: ReadStore): TipsSeen {
     const raw = (store ?? window.localStorage).getItem(KEY);
     if (!raw) return { ...DEFAULT_TIPS, tools: [] };
     const p = JSON.parse(raw) as Partial<TipsSeen>;
-    const tools = Array.isArray(p.tools) ? p.tools.filter((k): k is ToolKind => ALL_KINDS.includes(k as ToolKind)) : [];
+    const tools = Array.isArray(p.tools)
+      ? p.tools.filter((k): k is ToolKind => ALL_KINDS.includes(k as ToolKind))
+      : [];
     return { tutorial: p.tutorial === true, tools: [...new Set(tools)] };
   } catch {
     return { ...DEFAULT_TIPS, tools: [] };
@@ -47,31 +57,59 @@ export interface ToolTip {
 export const TOOL_TIPS: Record<ToolKind, ToolTip> = {
   shock: {
     title: "SHOCK TRAP",
-    lines: ["Press SPACE to lay it on the floor.", "A guard that steps on it is", "stunned for 5 seconds."],
+    lines: [
+      "Press SPACE to lay it on the floor.",
+      "A guard that steps on it is",
+      "stunned for 5 seconds.",
+    ],
   },
   decoy: {
     title: "DECOY HOLOGRAM",
-    lines: ["Press SPACE to place a fake you.", "Guards that can see it chase it", "instead of you for 6 seconds."],
+    lines: [
+      "Press SPACE to place a fake you.",
+      "Guards that can see it chase it",
+      "instead of you for 6 seconds.",
+    ],
   },
   emp: {
     title: "EMP PULSE",
-    lines: ["Press SPACE to send out a pulse.", "Every guard within 5 tiles", "freezes for 3 seconds."],
+    lines: [
+      "Press SPACE to send out a pulse.",
+      "Every guard within 5 tiles",
+      "freezes for 3 seconds.",
+    ],
   },
   boots: {
     title: "OVERCLOCK BOOTS",
-    lines: ["Press SPACE to switch them on.", "You run 50% faster and your", "laser digs faster for 8 seconds."],
+    lines: [
+      "Press SPACE to switch them on.",
+      "You run 50% faster and your",
+      "laser digs faster for 8 seconds.",
+    ],
   },
   smoke: {
     title: "SMOKE BOMB",
-    lines: ["Press SPACE to pop it.", "Guards nearby cough and freeze,", "and you cannot be caught for 4 s."],
+    lines: [
+      "Press SPACE to pop it.",
+      "Guards nearby cough and freeze,",
+      "and you cannot be caught for 4 s.",
+    ],
   },
   glue: {
     title: "GLUE",
-    lines: ["Press SPACE to spill a puddle.", "Guards crossing it crawl at a", "third of their speed. You do not."],
+    lines: [
+      "Press SPACE to spill a puddle.",
+      "Guards crossing it crawl at a",
+      "third of their speed. You do not.",
+    ],
   },
   bomb: {
     title: "BOMB",
-    lines: ["Press SPACE to light it, then RUN.", "It explodes after 2.5 seconds,", "blasting guards and floor (and you)."],
+    lines: [
+      "Press SPACE to light it, then RUN.",
+      "It explodes after 2.5 seconds,",
+      "blasting guards and floor (and you).",
+    ],
   },
 };
 
@@ -102,16 +140,28 @@ export interface TutorialStep {
 /** The hint to show right now; the steps follow each other as the player does what they ask. */
 export function tutorialStep(f: TutorialFacts): TutorialStep {
   if (f.doorOpen)
-    return { id: "escape", lines: ["THE PORTAL IS OPEN!", "Run to it to escape."] };
+    return {
+      id: "escape",
+      lines: ["THE PORTAL IS OPEN!", "Run to it to escape."],
+    };
   if (f.travelled < 3)
-    return { id: "move", lines: ["MOVE: arrow keys or A / D.", "Climb ladders with UP / DOWN."] };
+    return {
+      id: "move",
+      lines: ["MOVE: arrow keys or A / D.", "Climb ladders with UP / DOWN."],
+    };
   if (f.digs < 1)
     return {
       id: "dig",
-      lines: ["DIG: Z digs down-left, X digs down-right.", "Guards fall in pits. Stay out of their reach!"],
+      lines: [
+        "DIG: Z digs down-left, X digs down-right.",
+        "Guards fall in pits. Stay out of their reach!",
+      ],
     };
   return {
     id: "gold",
-    lines: ["COLLECT ALL THE GOLD ($).", "When it is all yours, the exit portal opens."],
+    lines: [
+      "COLLECT ALL THE GOLD ($).",
+      "When it is all yours, the exit portal opens.",
+    ],
   };
 }

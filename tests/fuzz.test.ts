@@ -15,7 +15,8 @@ function embedded(w: World, c: Char): boolean {
   const y1 = Math.floor(c.y + 1 - 1e-3);
   const x0 = Math.floor(c.x + 1e-3);
   const x1 = Math.floor(c.x + 1 - 1e-3);
-  for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) if (w.solid(x, y)) return true;
+  for (let y = y0; y <= y1; y++)
+    for (let x = x0; x <= x1; x++) if (w.solid(x, y)) return true;
   return false;
 }
 
@@ -60,11 +61,20 @@ describe("nobody ends up inside the floor", () => {
     const found: string[] = [];
     for (let r = 0; r < 150 && found.length === 0; r++) {
       const li = (r * 7) % LEVEL_DEFS.length;
-      const w = new World(parseLevel(LEVEL_DEFS[li]), difficultyFor(li, LEVEL_DEFS.length));
+      const w = new World(
+        parseLevel(LEVEL_DEFS[li]),
+        difficultyFor(li, LEVEL_DEFS.length),
+      );
       w.debug.guards = r % 3 !== 0;
       w.debug.invincible = r % 4 === 1;
       const rand = mulberry32(r * 977 + 13);
-      let inp: HeroInput = { dx: 0, dy: 0, digLeft: false, digRight: false, useTool: false };
+      let inp: HeroInput = {
+        dx: 0,
+        dy: 0,
+        digLeft: false,
+        digRight: false,
+        useTool: false,
+      };
       for (let t = 0; t < 60 * 30 && w.status === "playing"; t++) {
         if (t % 9 === 0) {
           const x = rand();
@@ -80,7 +90,9 @@ describe("nobody ends up inside the floor", () => {
         w.events.length = 0;
         const who = [w.hero, ...w.guards].find((c) => embedded(w, c));
         if (who) {
-          found.push(`${LEVEL_DEFS[li].name} run ${r} t=${t}: ${who.kind} at ${who.x.toFixed(2)},${who.y.toFixed(2)} ${who.mode}`);
+          found.push(
+            `${LEVEL_DEFS[li].name} run ${r} t=${t}: ${who.kind} at ${who.x.toFixed(2)},${who.y.toFixed(2)} ${who.mode}`,
+          );
           break;
         }
       }

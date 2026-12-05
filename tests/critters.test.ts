@@ -1,9 +1,17 @@
 import { describe, expect, it } from "vitest";
 import { COLS, ROWS, TILE } from "../src/game/config";
 import { THEMES, type Tile } from "../src/game/types";
-import { STARTLE_RANGE, SPECIES, critterPose, drawCritters, planCritters, type CritterWorld } from "../src/render/critters";
+import {
+  STARTLE_RANGE,
+  SPECIES,
+  critterPose,
+  drawCritters,
+  planCritters,
+  type CritterWorld,
+} from "../src/render/critters";
 
-const emptyTiles = (): Tile[][] => Array.from({ length: ROWS }, () => Array<Tile>(COLS).fill("empty"));
+const emptyTiles = (): Tile[][] =>
+  Array.from({ length: ROWS }, () => Array<Tile>(COLS).fill("empty"));
 
 /** One long floor on row 10, a short one (3 cells) on row 6 and a floor with a ladder on top on row 3. */
 function map(): Tile[][] {
@@ -18,11 +26,18 @@ function map(): Tile[][] {
 /** A canvas that only counts rectangles. */
 function fakeCtx() {
   const rects: { x: number; y: number }[] = [];
-  const g = { fillStyle: "", fillRect: (x: number, y: number) => rects.push({ x, y }) };
+  const g = {
+    fillStyle: "",
+    fillRect: (x: number, y: number) => rects.push({ x, y }),
+  };
   return { g: g as unknown as CanvasRenderingContext2D, rects };
 }
 
-const worldOf = (tiles: Tile[][], hero = { x: 0, y: 0, alive: true }, pits: Set<string> = new Set()): CritterWorld => ({
+const worldOf = (
+  tiles: Tile[][],
+  hero = { x: 0, y: 0, alive: true },
+  pits: Set<string> = new Set(),
+): CritterWorld => ({
   tileAt: (x, y) => tiles[y]?.[x] ?? "stone",
   pitAt: (x, y) => (pits.has(`${x},${y}`) ? {} : undefined),
   hero,
@@ -43,7 +58,8 @@ describe("floor critters", () => {
   });
   it("different levels pick different spots", () => {
     const tiles = emptyTiles();
-    for (const row of [4, 8, 12]) for (let x = 0; x < COLS; x++) tiles[row][x] = "ground";
+    for (const row of [4, 8, 12])
+      for (let x = 0; x < COLS; x++) tiles[row][x] = "ground";
     const a = JSON.stringify(planCritters(tiles, "a"));
     const b = JSON.stringify(planCritters(tiles, "b"));
     expect(a).not.toEqual(b);
@@ -62,26 +78,45 @@ describe("floor critters", () => {
       expect(sp, t).toBeDefined();
       const w = sp.rows[0].length;
       for (const r of sp.rows) expect(r.length, t).toBe(w);
-      for (const ch of sp.rows.join("")) if (ch !== ".") expect(sp.pal[ch], `${t}: ${ch}`).toBeDefined();
+      for (const ch of sp.rows.join(""))
+        if (ch !== ".") expect(sp.pal[ch], `${t}: ${ch}`).toBeDefined();
     }
   });
   it("draws something, nothing over a pit, and a '!' when the hero is close", () => {
     const tiles = map();
     const plan = planCritters(tiles, "y");
     const far = fakeCtx();
-    drawCritters(far.g, worldOf(tiles, { x: 27, y: 2, alive: true }), plan, "jungle", 5);
+    drawCritters(
+      far.g,
+      worldOf(tiles, { x: 27, y: 2, alive: true }),
+      plan,
+      "jungle",
+      5,
+    );
     expect(far.rects.length).toBeGreaterThan(0);
 
     const pits = new Set<string>();
     for (let x = 0; x < COLS; x++) pits.add(`${x},10`);
     const none = fakeCtx();
-    drawCritters(none.g, worldOf(tiles, { x: 27, y: 2, alive: true }, pits), plan, "jungle", 5);
+    drawCritters(
+      none.g,
+      worldOf(tiles, { x: 27, y: 2, alive: true }, pits),
+      plan,
+      "jungle",
+      5,
+    );
     expect(none.rects.length).toBe(0);
 
     // put the hero right next to the first critter
     const p = critterPose(plan[0], 5);
     const near = fakeCtx();
-    drawCritters(near.g, worldOf(tiles, { x: p.x / TILE - 0.5, y: 9, alive: true }), plan, "jungle", 5);
+    drawCritters(
+      near.g,
+      worldOf(tiles, { x: p.x / TILE - 0.5, y: 9, alive: true }),
+      plan,
+      "jungle",
+      5,
+    );
     expect(near.rects.length).toBeGreaterThan(far.rects.length);
     expect(STARTLE_RANGE).toBeGreaterThan(1);
   });

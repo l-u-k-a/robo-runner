@@ -30,7 +30,9 @@ describe("music tracks", () => {
   });
   it("a second voice has the same bar count and valid steps", () => {
     const withVoice = Object.entries(TRACKS).filter(([, t]) => t.lead2);
-    expect(withVoice.map(([n]) => n)).toEqual(expect.arrayContaining(["title", "title2", "tbilisoba"]));
+    expect(withVoice.map(([n]) => n)).toEqual(
+      expect.arrayContaining(["title", "title2", "tbilisoba"]),
+    );
     for (const [name, t] of withVoice) {
       expect(t.lead2, name).toHaveLength(t.lead.length);
       for (const bar of t.lead2!) {
@@ -40,7 +42,8 @@ describe("music tracks", () => {
     }
   });
   it("the new themes have their own tracks", () => {
-    for (const n of ["space", "crystal", "dojo", "candy", "tbilisoba"]) expect(TRACKS[n], n).toBeDefined();
+    for (const n of ["space", "crystal", "dojo", "candy", "tbilisoba"])
+      expect(TRACKS[n], n).toBeDefined();
   });
 
   it("degreeToSemitone wraps into higher octaves", () => {

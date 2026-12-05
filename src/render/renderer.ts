@@ -113,7 +113,6 @@ export class Renderer {
     return this.reduceMotion ? 3.7 : time;
   }
 
-
   /** Integer pixel scaling keeps the sprites crisp. */
   fit(): void {
     const maxW = window.innerWidth - 60;
@@ -226,7 +225,12 @@ export class Renderer {
   }
 
   /** Floor decorations: top kinds sit on the floor, under kinds hang from it. */
-  private drawDecor(world: World, decor: Decor[] | undefined, x: number, y: number): void {
+  private drawDecor(
+    world: World,
+    decor: Decor[] | undefined,
+    x: number,
+    y: number,
+  ): void {
     if (!decor) return;
     const solid = (cx: number, cy: number): boolean => {
       const t = world.tileAt(cx, cy);
@@ -236,7 +240,8 @@ export class Renderer {
     for (const d of decor) {
       const key = spriteKeyDecor(d, variant);
       if (isUnderDecor(d)) {
-        if (y + 1 < ROWS && !solid(x, y + 1) && !world.pitAt(x, y)) this.spr(key, x * TILE, (y + 1) * TILE);
+        if (y + 1 < ROWS && !solid(x, y + 1) && !world.pitAt(x, y))
+          this.spr(key, x * TILE, (y + 1) * TILE);
       } else if (y > 0 && !solid(x, y - 1)) {
         this.spr(key, x * TILE, y * TILE - 5);
       }
@@ -250,10 +255,19 @@ export class Renderer {
     if (this.critterPlan?.level !== world.level) {
       this.critterPlan = {
         level: world.level,
-        list: planCritters(world.level.tiles, `${world.level.theme}:${world.level.name}`),
+        list: planCritters(
+          world.level.tiles,
+          `${world.level.theme}:${world.level.name}`,
+        ),
       };
     }
-    drawCritters(this.g, world, this.critterPlan.list, world.level.theme, this.ambientTime(time));
+    drawCritters(
+      this.g,
+      world,
+      this.critterPlan.list,
+      world.level.theme,
+      this.ambientTime(time),
+    );
   }
 
   private drawTiles(world: World): void {
@@ -395,7 +409,11 @@ export class Renderer {
     g.scale(scale, scale);
     g.translate(-cx, -cy);
     const facing: 1 | -1 = tx >= sx ? 1 : -1;
-    this.drawChar({ ...h, x: x / TILE, y: y / TILE, mode: "fall", pose: "fall", facing }, "hero", time);
+    this.drawChar(
+      { ...h, x: x / TILE, y: y / TILE, mode: "fall", pose: "fall", facing },
+      "hero",
+      time,
+    );
     g.restore();
   }
 
@@ -1057,7 +1075,12 @@ export class Renderer {
     g.fillRect(x - 4, y - 4, w + 8, h + 8);
     g.drawImage(p, x, y, w, h);
     g.fillStyle = "#c9a060"; // corner studs
-    for (const [cx, cy] of [[-6, -6], [w + 3, -6], [-6, h + 3], [w + 3, h + 3]] as const) {
+    for (const [cx, cy] of [
+      [-6, -6],
+      [w + 3, -6],
+      [-6, h + 3],
+      [w + 3, h + 3],
+    ] as const) {
       g.fillRect(x + cx, y + cy, 3, 3);
     }
   }
@@ -1156,7 +1179,12 @@ export class Renderer {
   }
 
   /** A small hint box over the top of the play field (the tutorial on level 1). */
-  drawHint(lines: string[], time: number, world?: World, arrowAtExit = false): void {
+  drawHint(
+    lines: string[],
+    time: number,
+    world?: World,
+    arrowAtExit = false,
+  ): void {
     const g = this.g;
     g.font = FONT;
     const w = Math.max(...lines.map((l) => l.length)) * 6 + 24;
@@ -1168,7 +1196,15 @@ export class Renderer {
     g.strokeStyle = "#ffd23a";
     g.lineWidth = 1;
     g.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
-    lines.forEach((l, i) => this.text(l, VIEW_W / 2, y + 5 + i * 12, i === 0 ? "#ffd23a" : "#ffe9b0", "center"));
+    lines.forEach((l, i) =>
+      this.text(
+        l,
+        VIEW_W / 2,
+        y + 5 + i * 12,
+        i === 0 ? "#ffd23a" : "#ffe9b0",
+        "center",
+      ),
+    );
     if (arrowAtExit && world) {
       const { x: ex, y: ey } = world.level.exit;
       const ax = ex * TILE + TILE / 2;
@@ -1184,7 +1220,14 @@ export class Renderer {
   }
 
   /** The card that explains a tool the first time a level has it. */
-  drawToolCard(kind: string, title: string, lines: string[], page: number, total: number, time: number): void {
+  drawToolCard(
+    kind: string,
+    title: string,
+    lines: string[],
+    page: number,
+    total: number,
+    time: number,
+  ): void {
     const g = this.g;
     this.dim(0.82);
     const w = 400;
@@ -1200,11 +1243,21 @@ export class Renderer {
     this.text("NEW TOOL", VIEW_W / 2, y + 12, "#7be88a", "center");
     // the pickup, drawn twice as big
     g.imageSmoothingEnabled = false;
-    g.drawImage(this.assets.sprite(`item.${kind}`), VIEW_W / 2 - 20, y + 32, 40, 40);
+    g.drawImage(
+      this.assets.sprite(`item.${kind}`),
+      VIEW_W / 2 - 20,
+      y + 32,
+      40,
+      40,
+    );
     this.bigText(title, VIEW_W / 2, y + 80, 20, "#ffe9b0");
-    lines.forEach((l, i) => this.text(l, VIEW_W / 2, y + 112 + i * 14, "#ffe9b0", "center"));
-    if (total > 1) this.text(`${page + 1}/${total}`, x + w - 10, y + 12, "#ffd23a", "right");
-    if (Math.floor(time * 2) % 2 === 0) this.text("PRESS ENTER", VIEW_W / 2, y + h - 22, "#7be88a", "center");
+    lines.forEach((l, i) =>
+      this.text(l, VIEW_W / 2, y + 112 + i * 14, "#ffe9b0", "center"),
+    );
+    if (total > 1)
+      this.text(`${page + 1}/${total}`, x + w - 10, y + 12, "#ffd23a", "right");
+    if (Math.floor(time * 2) % 2 === 0)
+      this.text("PRESS ENTER", VIEW_W / 2, y + h - 22, "#7be88a", "center");
   }
 
   drawIntro(name: string, index: number, time: number, stars: number): void {

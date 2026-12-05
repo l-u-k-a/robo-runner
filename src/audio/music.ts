@@ -149,7 +149,8 @@ export class Music {
       this.snare(when, 0.06 + (s - 12) * 0.03);
       if (s % 2 === 0) this.kick(when, 0.12);
     } else this.drums(t.drums, s, when);
-    if (t.fill && bar === 0 && s === 0) this.noise(when, 0.6, 0.05, "highpass", 5000);
+    if (t.fill && bar === 0 && s === 0)
+      this.noise(when, 0.6, 0.05, "highpass", 5000);
   }
 
   private drums(style: Track["drums"], s: number, when: number): void {

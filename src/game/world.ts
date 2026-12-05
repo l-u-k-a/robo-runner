@@ -244,7 +244,9 @@ export class World implements MoveEnv, GridView {
   }
 
   private heroSpeeds(): Speeds {
-    const m = (this.bootsT > 0 ? CFG.bootsSpeedMul : 1) * (this.golden ? CFG.goldenSpeedMul : 1);
+    const m =
+      (this.bootsT > 0 ? CFG.bootsSpeedMul : 1) *
+      (this.golden ? CFG.goldenSpeedMul : 1);
     return {
       run: CFG.heroRun * m,
       climb: CFG.heroClimb * m,
@@ -502,7 +504,10 @@ export class World implements MoveEnv, GridView {
   private bury(p: Pit): void {
     const inside = (c: Char): boolean =>
       c.alive &&
-      ((c.mode === "pit" && c.climbT <= 0 && c.trapX === p.x && c.trapY === p.y) ||
+      ((c.mode === "pit" &&
+        c.climbT <= 0 &&
+        c.trapX === p.x &&
+        c.trapY === p.y) ||
         (Math.abs(c.x - p.x) < 1 - 1e-3 && Math.abs(c.y - p.y) < 1 - 1e-3));
     if (inside(this.hero)) this.killHero(p);
     for (const g of this.guards) {
@@ -630,7 +635,11 @@ export class World implements MoveEnv, GridView {
           : { dx: 0, dy: 0 };
       let sp = this.guardSpeeds(idx);
       if (!brain.alert && !this.decoyVisible(g)) {
-        sp = { ...sp, run: sp.run * CFG.patrolSpeed, climb: sp.climb * CFG.patrolSpeed };
+        sp = {
+          ...sp,
+          run: sp.run * CFG.patrolSpeed,
+          climb: sp.climb * CFG.patrolSpeed,
+        };
       }
       if (this.isGlued(g))
         sp = {
@@ -647,7 +656,13 @@ export class World implements MoveEnv, GridView {
   private brainFor(idx: number, g: Char): GuardBrain {
     let b = this.brains[idx];
     if (!b) {
-      b = { alert: false, holdT: 0, home: { x: Math.round(g.x), y: Math.round(g.y) }, dir: 1, wait: 0 };
+      b = {
+        alert: false,
+        holdT: 0,
+        home: { x: Math.round(g.x), y: Math.round(g.y) },
+        dir: 1,
+        wait: 0,
+      };
       this.brains[idx] = b;
     }
     return b;
@@ -848,11 +863,14 @@ export class World implements MoveEnv, GridView {
       // way. Counting them lets one jittering guard at the top of a ladder flip this guard between
       // two ladders every tick.
       const arrived = this.floorRow(this.hero);
-      for (const k of [...blocked]) if (Math.floor(k / COLS) <= arrived) blocked.delete(k);
+      for (const k of [...blocked])
+        if (Math.floor(k / COLS) <= arrived) blocked.delete(k);
     }
 
     const find = (blk?: ReadonlySet<number>): Pos | null =>
-      goal ? nextStepToNearest(this.guardView, cur, goal, {}, blk) : nextStep(this.guardView, cur, target, {}, blk);
+      goal
+        ? nextStepToNearest(this.guardView, cur, goal, {}, blk)
+        : nextStep(this.guardView, cur, target, {}, blk);
     let step = find(blocked);
     let hold = false;
     if (step && avoidOthers && step.y > cur.y) {
@@ -875,7 +893,8 @@ export class World implements MoveEnv, GridView {
         else hold = true;
       } else step = free;
     }
-    if (step && !hold && avoidOthers && !blocked.has(cellKey(step.x, step.y))) this.brainFor(idx, g).holdT = 0;
+    if (step && !hold && avoidOthers && !blocked.has(cellKey(step.x, step.y)))
+      this.brainFor(idx, g).holdT = 0;
     if (step && avoidOthers) this.reserved.add(cellKey(step.x, step.y));
 
     let dx = 0;
@@ -906,7 +925,13 @@ export class World implements MoveEnv, GridView {
     }
     const s = spawns[0];
     Object.assign(g, newChar("guard", s.x, s.y));
-    this.brains[this.guards.indexOf(g)] = { alert: false, holdT: 0, home: { x: s.x, y: s.y }, dir: 1, wait: 0 };
+    this.brains[this.guards.indexOf(g)] = {
+      alert: false,
+      holdT: 0,
+      home: { x: s.x, y: s.y },
+      dir: 1,
+      wait: 0,
+    };
     this.emit("guardRespawn", s.x, s.y);
   }
 
@@ -958,7 +983,13 @@ export class World implements MoveEnv, GridView {
    * Preview helper: puts `c` into a pit at (x, y), `seconds` into its climb out (0 = still trapped,
    * looking up), climbing towards `dir`. Used by the `?climb=` shortcut to look at the animation.
    */
-  debugPitClimb(c: Char, x: number, y: number, seconds: number, dir: 1 | -1 = -1): void {
+  debugPitClimb(
+    c: Char,
+    x: number,
+    y: number,
+    seconds: number,
+    dir: 1 | -1 = -1,
+  ): void {
     if (!this.pitAt(x, y)) this.pits.push({ x, y, state: "open", t: 0 });
     c.mode = "pit";
     c.trapX = x;

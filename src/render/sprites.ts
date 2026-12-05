@@ -662,13 +662,21 @@ function drawHull(g: Ctx, r: Rand, top: boolean): void {
   rect(g, "#5a6370", 0, TILE - 1, TILE, 1);
   rect(g, "#5a6370", TILE - 1, 0, 1, TILE);
   rect(g, "#9aa4b2", 0, 0, TILE - 1, 1);
-  for (let y = 3; y < TILE - 2; y += 3) rect(g, r() > 0.5 ? "#8a94a2" : "#707a88", 1, y, TILE - 3, 1); // brushed grain
+  for (let y = 3; y < TILE - 2; y += 3)
+    rect(g, r() > 0.5 ? "#8a94a2" : "#707a88", 1, y, TILE - 3, 1); // brushed grain
   rect(g, "#4e5662", 9, 2, 1, TILE - 4); // panel seam
-  for (const [x, y] of [[2, 2], [16, 2], [2, 16], [16, 16]] as const) {
+  for (const [x, y] of [
+    [2, 2],
+    [16, 2],
+    [2, 16],
+    [16, 16],
+  ] as const) {
     rect(g, "#c9d2dc", x, y, 2, 2);
     px1(g, "#4e5662", x + 1, y + 1);
   }
-  const light = ["#3aff6a", "#ffb02a", "#ff4a3a", "#2af0ff"][Math.floor(r() * 4)];
+  const light = ["#3aff6a", "#ffb02a", "#ff4a3a", "#2af0ff"][
+    Math.floor(r() * 4)
+  ];
   rect(g, "#1a1f26", 12, 8, 5, 4);
   rect(g, light, 13, 9, 3, 2);
   if (top) {
@@ -681,9 +689,22 @@ function drawHull(g: Ctx, r: Rand, top: boolean): void {
 function drawOre(g: Ctx, r: Rand, top: boolean): void {
   rect(g, "#4a4452", 0, 0, TILE, TILE);
   for (let i = 0; i < 40; i++) {
-    px1(g, r() > 0.5 ? "#5e5868" : "#38323f", Math.floor(r() * TILE), Math.floor(r() * TILE));
+    px1(
+      g,
+      r() > 0.5 ? "#5e5868" : "#38323f",
+      Math.floor(r() * TILE),
+      Math.floor(r() * TILE),
+    );
   }
-  for (let i = 0; i < 3; i++) rect(g, "#38323f", 1 + Math.floor(r() * 14), 3 + Math.floor(r() * 14), 4 + Math.floor(r() * 4), 1);
+  for (let i = 0; i < 3; i++)
+    rect(
+      g,
+      "#38323f",
+      1 + Math.floor(r() * 14),
+      3 + Math.floor(r() * 14),
+      4 + Math.floor(r() * 4),
+      1,
+    );
   const gems = ["#7ff0ff", "#ff7ad8", "#ffd23a", "#9a7aff"];
   for (let i = 0; i < 3; i++) {
     const x = 2 + Math.floor(r() * 15);
@@ -708,7 +729,15 @@ function drawPlanks(g: Ctx, r: Rand, top: boolean): void {
     rect(g, woods[Math.floor(r() * woods.length)], 0, y, TILE, h);
     rect(g, "#6a4420", 0, y + h - 1, TILE, 1);
     rect(g, "#c9985c", 0, y, TILE, 1);
-    for (let k = 0; k < 2; k++) rect(g, "#8a5a2c", Math.floor(r() * 14), y + 2 + Math.floor(r() * 3), 3 + Math.floor(r() * 4), 1);
+    for (let k = 0; k < 2; k++)
+      rect(
+        g,
+        "#8a5a2c",
+        Math.floor(r() * 14),
+        y + 2 + Math.floor(r() * 3),
+        3 + Math.floor(r() * 4),
+        1,
+      );
     px1(g, "#4a2e14", 1 + (i % 2) * 8, y + 2);
     px1(g, "#4a2e14", 17 - (i % 2) * 6, y + 2);
   }
@@ -723,17 +752,33 @@ function drawFrosting(g: Ctx, r: Rand, top: boolean): void {
   rect(g, "#c98f4e", 0, TILE - 1, TILE, 1);
   const spr = ["#ff5a8a", "#5ad0ff", "#ffd23a", "#7be88a", "#c07aff"];
   for (let i = 0; i < 5; i++) {
-    rect(g, spr[Math.floor(r() * spr.length)], 1 + Math.floor(r() * 16), 2 + Math.floor(r() * 16), 2, 1);
+    rect(
+      g,
+      spr[Math.floor(r() * spr.length)],
+      1 + Math.floor(r() * 16),
+      2 + Math.floor(r() * 16),
+      2,
+      1,
+    );
   }
   if (top) {
     rect(g, "#ff9ac8", 0, 0, TILE, 5);
     for (let x = 0; x < TILE; x++) {
-      const drip = (x * 7 + Math.floor(r() * 3)) % 5 < 2 ? 1 + Math.floor(r() * 3) : 0;
+      const drip =
+        (x * 7 + Math.floor(r() * 3)) % 5 < 2 ? 1 + Math.floor(r() * 3) : 0;
       if (drip) rect(g, "#ff9ac8", x, 5, 1, drip);
     }
     rect(g, "#ffc4de", 0, 0, TILE, 1);
     rect(g, "#e8709f", 0, 4, TILE, 1);
-    for (let i = 0; i < 4; i++) rect(g, spr[Math.floor(r() * spr.length)], 1 + Math.floor(r() * 17), 1 + Math.floor(r() * 3), 2, 1);
+    for (let i = 0; i < 4; i++)
+      rect(
+        g,
+        spr[Math.floor(r() * spr.length)],
+        1 + Math.floor(r() * 17),
+        1 + Math.floor(r() * 3),
+        2,
+        1,
+      );
   }
 }
 

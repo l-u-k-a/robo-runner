@@ -18,9 +18,16 @@ export interface MenuLayout {
  * (continue, install app and endless mode all showing) tighten up and shrink the font so the last row
  * still ends above `bottom`.
  */
-export function menuLayout(count: number, top: number, bottom: number): MenuLayout {
+export function menuLayout(
+  count: number,
+  top: number,
+  bottom: number,
+): MenuLayout {
   const room = Math.max(0, bottom - top);
-  const step = Math.max(MENU_MIN_STEP, Math.min(MENU_MAX_STEP, Math.floor(room / Math.max(1, count))));
+  const step = Math.max(
+    MENU_MIN_STEP,
+    Math.min(MENU_MAX_STEP, Math.floor(room / Math.max(1, count))),
+  );
   const font = step >= 24 ? 15 : step >= 21 ? 14 : step >= 18 ? 13 : 12;
   const bar = Math.min(24, step - 1);
   return { step, font, bar, barTop: Math.round((bar - font) / 2) + 1 };

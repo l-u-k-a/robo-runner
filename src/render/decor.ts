@@ -1,5 +1,12 @@
 import { TILE } from "../game/config";
-import { DECOR_VARIANTS, TOP_DECOR, UNDER_DECOR, spriteKeyDecor, type TopDecor, type UnderDecor } from "./surfaces";
+import {
+  DECOR_VARIANTS,
+  TOP_DECOR,
+  UNDER_DECOR,
+  spriteKeyDecor,
+  type TopDecor,
+  type UnderDecor,
+} from "./surfaces";
 
 /**
  * Small pictures laid on the floors of a theme: things that sit on top of a floor (snow, moss, bones,
@@ -29,7 +36,8 @@ const px = (g: Ctx, col: string, x: number, y: number, w = 1, h = 1): void => {
   g.fillStyle = col;
   g.fillRect(x, y, w, h);
 };
-const pick = <T,>(r: Rand, list: readonly T[]): T => list[Math.floor(r() * list.length)];
+const pick = <T>(r: Rand, list: readonly T[]): T =>
+  list[Math.floor(r() * list.length)];
 const int = (r: Rand, n: number): number => Math.floor(r() * n);
 
 // ---- on top of the floor (floor line at y = 5) -------------------------------------------
@@ -38,10 +46,18 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
   snow(g, r) {
     const ph = r() * 6;
     for (let x = 0; x < TILE; x++) {
-      const bump = Math.max(0, Math.round(1.2 + 1.1 * Math.sin(x * 0.55 + ph) + 0.7 * Math.sin(x * 1.3 + ph * 2)));
+      const bump = Math.max(
+        0,
+        Math.round(
+          1.2 +
+            1.1 * Math.sin(x * 0.55 + ph) +
+            0.7 * Math.sin(x * 1.3 + ph * 2),
+        ),
+      );
       const top = 5 - Math.min(3, bump);
       const depth = 3 + (r() > 0.55 ? 1 : 0) + (x % 7 === 3 ? 1 : 0);
-      for (let y = top; y < 5 + depth; y++) px(g, y === 5 + depth - 1 ? "#a9c9de" : "#f4fbff", x, y);
+      for (let y = top; y < 5 + depth; y++)
+        px(g, y === 5 + depth - 1 ? "#a9c9de" : "#f4fbff", x, y);
       px(g, "#ffffff", x, top);
     }
     for (let i = 0; i < 3; i++) px(g, "#ffffff", int(r, TILE), 3 + int(r, 3));
@@ -62,7 +78,8 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
     const ph = r() * 6;
     for (let x = 0; x < TILE; x++) {
       const h = Math.max(0, Math.round(0.9 + 1.1 * Math.sin(x * 0.45 + ph)));
-      for (let y = 0; y < h + 1; y++) px(g, y === h ? "#fff0b8" : "#e6c878", x, 5 - h + y);
+      for (let y = 0; y < h + 1; y++)
+        px(g, y === h ? "#fff0b8" : "#e6c878", x, 5 - h + y);
     }
     for (let i = 0; i < 2; i++) px(g, "#a88858", int(r, TILE), 5 + int(r, 3));
     px(g, "#c4a052", int(r, TILE - 4), 4, 3, 1);
@@ -70,10 +87,18 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
   moss(g, r) {
     for (let x = 0; x < TILE; x++) {
       const h = 1 + int(r, 3);
-      for (let y = 0; y < h; y++) px(g, y === 0 ? "#6fcf4a" : "#4a8a2a", x, 5 - h + y);
+      for (let y = 0; y < h; y++)
+        px(g, y === 0 ? "#6fcf4a" : "#4a8a2a", x, 5 - h + y);
       px(g, "#3a6a22", x, 5 + (r() > 0.5 ? 1 : 0));
     }
-    for (let i = 0; i < 2; i++) if (r() > 0.4) px(g, pick(r, ["#ffe04a", "#ffffff", "#ff9ac8"]), int(r, TILE), 2 + int(r, 2));
+    for (let i = 0; i < 2; i++)
+      if (r() > 0.4)
+        px(
+          g,
+          pick(r, ["#ffe04a", "#ffffff", "#ff9ac8"]),
+          int(r, TILE),
+          2 + int(r, 2),
+        );
   },
   bones(g, r, v) {
     if (v === 3) return;
@@ -97,7 +122,8 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
   ash(g, r) {
     for (let x = 0; x < TILE; x++) {
       const h = int(r, 3);
-      for (let y = 0; y < h; y++) px(g, r() > 0.5 ? "#8a8088" : "#6a6068", x, 4 - y);
+      for (let y = 0; y < h; y++)
+        px(g, r() > 0.5 ? "#8a8088" : "#6a6068", x, 4 - y);
       if (r() > 0.93) px(g, "#ff7a1a", x, 4 - h);
     }
     px(g, "#4a4248", 0, 5, TILE, 1);
@@ -106,9 +132,17 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
     for (let x = 0; x < TILE; x++) {
       if (r() < 0.25) continue;
       const h = 1 + int(r, 4);
-      for (let y = 0; y < h; y++) px(g, y === h - 1 ? "#7fd35a" : "#4fae3a", x, 4 - y);
+      for (let y = 0; y < h; y++)
+        px(g, y === h - 1 ? "#7fd35a" : "#4fae3a", x, 4 - y);
     }
-    for (let i = 0; i < 2; i++) if (r() > 0.55) px(g, pick(r, ["#ff5a5a", "#ffe04a", "#ffffff", "#c07aff"]), int(r, TILE), 1 + int(r, 2));
+    for (let i = 0; i < 2; i++)
+      if (r() > 0.55)
+        px(
+          g,
+          pick(r, ["#ff5a5a", "#ffe04a", "#ffffff", "#c07aff"]),
+          int(r, TILE),
+          1 + int(r, 2),
+        );
   },
   cactus(g, r, v) {
     if (v < 2) {
@@ -139,7 +173,14 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
     }
   },
   sprinkles(g, r) {
-    const cols = ["#ff5a8a", "#5ad0ff", "#ffd23a", "#7be88a", "#c07aff", "#ffffff"];
+    const cols = [
+      "#ff5a8a",
+      "#5ad0ff",
+      "#ffd23a",
+      "#7be88a",
+      "#c07aff",
+      "#ffffff",
+    ];
     for (let i = 0; i < 6; i++) {
       const x = int(r, 17);
       px(g, pick(r, cols), x, 3 + int(r, 3), 2, 1);
@@ -147,13 +188,25 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
     px(g, "#ff9ac8", 0, 5, TILE, 1);
   },
   shards(g, r) {
-    const cols = [["#7ff0ff", "#d8ffff"], ["#ff7ad8", "#ffd2f0"], ["#9a7aff", "#d8caff"], ["#ffd23a", "#fff3b0"]] as const;
+    const cols = [
+      ["#7ff0ff", "#d8ffff"],
+      ["#ff7ad8", "#ffd2f0"],
+      ["#9a7aff", "#d8caff"],
+      ["#ffd23a", "#fff3b0"],
+    ] as const;
     for (let k = 0; k < 2 + int(r, 2); k++) {
       const x = 1 + int(r, 15);
       const h = 2 + int(r, 4);
       const [c1, c2] = pick(r, cols);
       for (let i = 0; i < h; i++) {
-        px(g, c1, x - Math.floor((h - i) / 3), 4 - i, 1 + 2 * Math.floor((h - i) / 3), 1);
+        px(
+          g,
+          c1,
+          x - Math.floor((h - i) / 3),
+          4 - i,
+          1 + 2 * Math.floor((h - i) / 3),
+          1,
+        );
       }
       px(g, c2, x, 4 - h + 1, 1, 1);
     }
@@ -192,9 +245,17 @@ const TOP: Record<TopDecor, (g: Ctx, r: Rand, v: number) => void> = {
     g.globalAlpha = 0.3;
     px(g, "#2aff7a", 0, 3, TILE, 2);
     g.globalAlpha = 1;
-    for (let x = 0; x < TILE; ) {
+    for (let x = 0; x < TILE;) {
       const len = 2 + int(r, 5);
-      if (r() > 0.4) px(g, pick(r, ["#2aff7a", "#4aff80", "#d8ffe0"]), x, 4 + (r() > 0.5 ? 1 : 0), len, 1);
+      if (r() > 0.4)
+        px(
+          g,
+          pick(r, ["#2aff7a", "#4aff80", "#d8ffe0"]),
+          x,
+          4 + (r() > 0.5 ? 1 : 0),
+          len,
+          1,
+        );
       x += len + 1 + int(r, 2);
     }
   },
@@ -233,7 +294,13 @@ const UNDER: Record<UnderDecor, (g: Ctx, r: Rand, v: number) => void> = {
     for (let x = 1; x < TILE - 1; x += 2) {
       if (r() < 0.4) continue;
       const len = 2 + int(r, 8);
-      for (let y = 0; y < len; y++) px(g, y % 3 === 2 ? "#5fd060" : "#2f8a3a", x + (y > 4 && y % 2 ? 1 : 0), 1 + y);
+      for (let y = 0; y < len; y++)
+        px(
+          g,
+          y % 3 === 2 ? "#5fd060" : "#2f8a3a",
+          x + (y > 4 && y % 2 ? 1 : 0),
+          1 + y,
+        );
       px(g, "#7fe070", x + 1, len);
     }
   },
@@ -256,7 +323,14 @@ const UNDER: Record<UnderDecor, (g: Ctx, r: Rand, v: number) => void> = {
       const x = left ? i : TILE - 1 - i;
       px(g, col, x, 1 + Math.round(i * 0.9), 1, 1);
       px(g, col, left ? 0 : TILE - 1, 1 + i, 1, 1);
-      px(g, col, left ? Math.round(i * 0.9) : TILE - 1 - Math.round(i * 0.9), 1 + Math.round(i * 0.5), 1, 1);
+      px(
+        g,
+        col,
+        left ? Math.round(i * 0.9) : TILE - 1 - Math.round(i * 0.9),
+        1 + Math.round(i * 0.5),
+        1,
+        1,
+      );
     }
     px(g, col, left ? 3 : TILE - 4, 3, 1, 1);
     if (v === 1) {
@@ -298,7 +372,8 @@ const UNDER: Record<UnderDecor, (g: Ctx, r: Rand, v: number) => void> = {
         px(g, c, x + 1, y + 3, 1, 1);
       }
     }
-    for (let k = 0; k < 2; k++) px(g, "#fff3b0", 2 + int(r, 16), 1 + int(r, 3), 1, 1);
+    for (let k = 0; k < 2; k++)
+      px(g, "#fff3b0", 2 + int(r, 16), 1 + int(r, 3), 1, 1);
   },
   stalactites(g, r) {
     for (let x = 1; x < TILE - 1; x += 3 + int(r, 3)) {
@@ -307,14 +382,16 @@ const UNDER: Record<UnderDecor, (g: Ctx, r: Rand, v: number) => void> = {
         const w = Math.max(1, 4 - Math.floor((y * 4) / len));
         px(g, y % 2 ? "#5a5468" : "#6a647a", x - Math.floor(w / 2), y, w, 1);
       }
-      if (r() > 0.5) px(g, pick(r, ["#7ff0ff", "#ff7ad8", "#ffd23a"]), x, len - 1, 1, 1);
+      if (r() > 0.5)
+        px(g, pick(r, ["#7ff0ff", "#ff7ad8", "#ffd23a"]), x, len - 1, 1, 1);
     }
   },
   wires(g, r, v) {
     for (let k = 0; k < 2 + int(r, 2); k++) {
       const x = 2 + int(r, 15);
       const len = 3 + int(r, 7);
-      for (let y = 0; y < len; y++) px(g, "#1a1f26", x + (y > len / 2 ? 1 : 0), y, 1, 1);
+      for (let y = 0; y < len; y++)
+        px(g, "#1a1f26", x + (y > len / 2 ? 1 : 0), y, 1, 1);
       px(g, "#4a5360", x + 1 - (len % 2), len, 2, 1);
       if (v % 2 === 0) px(g, "#2af0ff", x + 1 - (len % 2), len + 1, 1, 1);
     }
@@ -363,12 +440,18 @@ export function buildDecorSprites(): Map<string, HTMLCanvasElement> {
   let seed = 4000;
   for (const name of TOP_DECOR) {
     for (let v = 0; v < DECOR_VARIANTS; v++, seed += 17) {
-      out.set(spriteKeyDecor(name, v), draw(TILE, TOP_H, (g) => TOP[name](g, rng(seed), v)));
+      out.set(
+        spriteKeyDecor(name, v),
+        draw(TILE, TOP_H, (g) => TOP[name](g, rng(seed), v)),
+      );
     }
   }
   for (const name of UNDER_DECOR) {
     for (let v = 0; v < DECOR_VARIANTS; v++, seed += 17) {
-      out.set(spriteKeyDecor(name, v), draw(TILE, UNDER_H, (g) => UNDER[name](g, rng(seed), v)));
+      out.set(
+        spriteKeyDecor(name, v),
+        draw(TILE, UNDER_H, (g) => UNDER[name](g, rng(seed), v)),
+      );
     }
   }
   return out;
