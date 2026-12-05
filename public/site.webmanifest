@@ -2,7 +2,7 @@
   "id": "/",
   "name": "Robo Runner",
   "short_name": "Robo Runner",
-  "description": "Retro pixel-art puzzle platformer: dig pits with a laser, collect the gold, outsmart the guards and escape through the portal. 60 levels, plays offline.",
+  "description": "Retro pixel-art puzzle platformer: dig pits with a laser, collect the gold, outsmart the guards and escape through the portal. 65 levels, plays offline.",
   "lang": "en",
   "dir": "ltr",
   "start_url": "/",

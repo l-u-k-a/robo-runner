@@ -16,7 +16,7 @@ npm run build      # type check + production build
 
 The title screen has Start Game, Options (music, sound fx, volume, golden robot; saved in the browser), Credits and Fullscreen. The pause menu offers the same Options and Credits, plus Resume and Exit to Title. After you have made progress it also offers Continue and Level Select, and after clearing the game, Endless Mode.
 
-Dev shortcuts: open `/?level=3` to jump straight into a level (add `&collect` to open the exit portal, `&pause` or `&pause=options` to open the pause menu, `&tool=bomb&use` to fire a tool), `/?ending` (or `ending=results`, `ending=credits`, plus `&at=7` to start that many seconds in) to preview the finale, and add `&debug` to open the debug panel on load. In game, press `` ` `` or F2 to toggle the panel. It can disable guards, make the hero invincible, switch sound effects and music on or off, jump to any level, restart the level and collect all gold.
+Dev shortcuts: open `/?level=3` (add `&notips` to hide the tutorial and tool cards, `&exitanim=0.6&freeze` to hold the portal exit 0.6 s in) to jump straight into a level (add `&collect` to open the exit portal, `&pause` or `&pause=options` to open the pause menu, `&tool=bomb&use` to fire a tool), `/?ending` (or `ending=results`, `ending=credits`, plus `&at=7` to start that many seconds in) to preview the finale, and add `&debug` to open the debug panel on load. In game, press `` ` `` or F2 to toggle the panel. It can disable guards, make the hero invincible, switch sound effects and music on or off, jump to any level, restart the level and collect all gold.
 
 ## Living scenery
 
@@ -68,6 +68,7 @@ Static files in `public/` are copied to the site root on build: `favicon.svg`, `
 | Key                     | Action                                                        |
 | ----------------------- | ------------------------------------------------------------- |
 | Arrows (or WASD)        | Run, climb ladders, hang on ropes, drop down                  |
+| Left / Right on a ladder | Jump off the ladder at any height (blocked by a wall beside it) |
 | Z / X                   | Fire laser: dig a pit down-left / down-right (short cooldown) |
 | Space or C              | Use the held tool                                             |
 | P or Esc                | Pause menu: Resume, Options, Credits, Exit to title           |
@@ -79,14 +80,15 @@ Static files in `public/` are copied to the site root on build: `favicon.svg`, `
 
 ## Rules
 
-- Collect all gold, then reach the door.
+- Collect all gold, then reach the door. Stepping into the open portal plays a short exit: the robot leaps in, shrinks away and the portal collapses before the level-clear screen.
+- **First-time help:** level 1 shows hints while you play (move, dig, collect the gold, run to the open portal) until you clear it once. The first time a level contains a tool, a card explains it; press Enter to start. What you have seen is remembered in the browser.
 - Ground (earth) can be dug, stone cannot. Pits stay open about 5 s, then refill.
 - A guard in a pit climbs out after about 2 s (you can see it: he rises through the hole, arms up, and scrambles over the edge in the last half second; you do the same, after about a second, when you press a direction). A pit that closes before he is over the edge buries him; once he is over it he is safe. If you stand on his head he stays pinned, and a refilling pit kills him. He respawns after a delay. You can run over trapped guards.
 - Touching a guard, or being buried by a refilling pit, costs a life (3 lives, level restarts). You earn a bonus life every 5 cleared levels, up to 5 lives.
 - Zip-lines (`>` `<`): step on and you slide automatically in the arrow direction. Press Down to drop off. Guards treat them like ropes.
 - Guards never pick up gold.
 - A pit holds a guard even in a one-tile floor, so he climbs out on the same level. The hero drops through his own pits to the level below, and can walk over a guard held in one.
-- Guards only notice you within an awareness radius (a column counts 1, a floor counts 3; 11 at level 1 growing to 16 at level 60). Farther away they patrol their own platform end to end at 70% speed, and a chasing guard gives up and walks back once you get well out of range, so you cannot drag everyone to the bottom floor. A guard never follows you down to a floor lower than its post unless you are close: within about a floor and a half (4.5 tiles) it chases you on any floor. If you are on a higher floor than a guard, it always comes after you, however far away you are: it takes the nearest way up to your floor first, then runs along it towards you, so guards never stay stranded below once you have passed them. With no way up, it keeps sweeping its floor. Otherwise guards sweep their own floors. Guards that are chasing have roles (chaser, ambusher, flanker, door warden) and avoid each other's cells, so they spread out instead of stacking up. A decoy still attracts guards that can see it.
+- Guards only notice you within an awareness radius (a column counts 1, a floor counts 3; 11 at level 1 growing to 16 at level 65). Farther away they patrol their own platform end to end at 70% speed, and a chasing guard gives up and walks back once you get well out of range, so you cannot drag everyone to the bottom floor. A guard never follows you down to a floor lower than its post unless you are close: within about a floor and a half (4.5 tiles) it chases you on any floor. If you are on a higher floor than a guard, it always comes after you, however far away you are: it takes the nearest way up to your floor first, then runs along it towards you, so guards never stay stranded below once you have passed them. With no way up, it keeps sweeping its floor. Otherwise guards sweep their own floors. Guards that are chasing have roles (chaser, ambusher, flanker, door warden) and avoid each other's cells, so they spread out instead of stacking up. A decoy still attracts guards that can see it.
 - Every guard in the game is posted on a fair platform (checked by the tests): at least 4 cells long, a way off it (two on short ledges), and at least 2 diggable floor cells, so a pit is always possible but never the only answer.
 - The laser fires at the first floor cell completely clear of your body. Standing between two cells covers both, so the shot goes one cell farther; it can never open a pit under your own feet, and Z/X work at any position on the floor.
 - Diamonds are an optional bonus (500 points, 1-2 per level). They are not needed to open the door.
@@ -101,11 +103,11 @@ Clearing level 65 plays a victory cinematic (the robot walks into the treasure v
 
 Clearing the game for the first time unlocks:
 
-- **Golden robot:** switched on automatically, toggle it in Options.
-- **Endless mode:** levels 61 onwards, generated at maximum difficulty that keeps tightening (faster guards, shorter pits) up to a cap. 3 lives, bonus life every 5 levels.
+- **Golden robot:** unlocked by clearing the game, switched on automatically, toggle it in Options. It sparkles and runs and climbs 8% faster. Preview it with `?golden`; the debug panel has a toggle too.
+- **Endless mode:** levels 66 onwards, generated at maximum difficulty that keeps tightening (faster guards, shorter pits) up to a cap. 3 lives, bonus life every 5 levels.
 - **Level Select:** start from any level (left/right, Page Up/Down for 10 at a time).
 
-The only things saved in the browser are your options and unlock progress: the furthest level reached (for Continue and Level Select) and whether you cleared the game.
+The only things saved in the browser are your options and unlock progress: the furthest level reached (for Continue and Level Select) and whether you cleared the game, plus which first-time help (tutorial, tool cards) you have already seen.
 
 ## Tools (one held at a time)
 
@@ -121,7 +123,7 @@ The only things saved in the browser are your options and unlock progress: the f
 
 ## Levels and themes
 
-60 levels. Levels 1-19 are hand-made, one per theme:
+65 levels. Levels 1-19 are hand-made, one per theme:
 
 | #   | Level                 | Theme    | Highlights                                                                    |
 | --- | --------------------- | -------- | ----------------------------------------------------------------------------- |
@@ -145,7 +147,7 @@ The only things saved in the browser are your options and unlock progress: the f
 | 18  | Gumdrop Lane          | candy    | frosting floors, peppermint stone, a left-running zip-line, falling sprinkles |
 | 19  | Tbilisoba             | tbilisoba| Old Tbilisi at the October festival: string lights, steaming bath domes, cable car, fireworks, autumn leaves |
 
-Levels 20-65 are generated deterministically by `src/levels/generator.ts` (same seed, same level) and continue the same themes with new names. Difficulty rises smoothly over all 60 levels:
+Levels 20-65 are generated deterministically by `src/levels/generator.ts` (same seed, same level) and continue the same themes with new names. Difficulty rises smoothly over all 65 levels:
 
 |                          | Level 20 | Level 65 |
 | ------------------------ | -------- | -------- |
