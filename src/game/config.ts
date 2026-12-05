@@ -10,6 +10,8 @@ export const SIM_DT = 1 / 60;
 export const CFG = {
   heroRun: 4.5,
   heroClimb: 3.6,
+  /** The golden robot (unlocked by clearing the game) runs and climbs a little faster. */
+  goldenSpeedMul: 1.08,
   guardRun: 2.95,
   guardClimb: 2.65,
   fall: 8.5,

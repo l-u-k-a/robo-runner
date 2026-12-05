@@ -117,6 +117,8 @@ export class World implements MoveEnv, GridView {
   decoy: (Pos & { t: number }) | null = null;
   held: ToolKind | null = null;
   bootsT = 0;
+  /** The golden robot skin is on: a little faster (set by the game, never saved in a level). */
+  golden = false;
   laserCd = 0;
   beam: Beam | null = null;
   doorOpen = false;
@@ -242,7 +244,7 @@ export class World implements MoveEnv, GridView {
   }
 
   private heroSpeeds(): Speeds {
-    const m = this.bootsT > 0 ? CFG.bootsSpeedMul : 1;
+    const m = (this.bootsT > 0 ? CFG.bootsSpeedMul : 1) * (this.golden ? CFG.goldenSpeedMul : 1);
     return {
       run: CFG.heroRun * m,
       climb: CFG.heroClimb * m,
