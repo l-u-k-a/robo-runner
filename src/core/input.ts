@@ -2,9 +2,12 @@
 export class Input {
   private down = new Set<string>();
   private pressed = new Set<string>();
+  /** Which kind of device was used last: decides the wording of hints ("PRESS ENTER" or "TAP"). */
+  mode: "keyboard" | "touch" = "keyboard";
 
   attach(target: Window): void {
     target.addEventListener("keydown", (e) => {
+      this.mode = "keyboard";
       if (e.code.startsWith("Arrow") || e.code === "Space") e.preventDefault();
       if (!e.repeat) this.press(e.code);
     });
@@ -19,6 +22,11 @@ export class Input {
 
   release(code: string): void {
     this.down.delete(code);
+  }
+
+  /** Lets go of everything held (a finger was lost, the app went to the background, the screen turned). */
+  releaseAll(): void {
+    this.down.clear();
   }
 
   isDown(...codes: string[]): boolean {
