@@ -242,7 +242,7 @@ export class TouchUI {
     const pad = 10 * u;
 
     // The stick lives in a square pad of its own: the thumb cannot wander over the rest of the screen.
-    const size = Math.max(90, Math.min(stickZone.h - 2 * pad, stickZone.w - 2 * pad, 210 * u));
+    const size = Math.max(70, Math.min(stickZone.h - 2 * pad, stickZone.w - 2 * pad, 210 * u));
     const px = stickZone.x + (stickZone.w - size) / 2;
     const py = stickZone.y + (stickZone.h - size) / 2;
     this.place(this.stickZone, px, py, size, size);
@@ -257,7 +257,7 @@ export class TouchUI {
       ? [this.btn.dig, this.btn.tool]
       : [this.btn.digL, this.btn.digR, this.btn.tool];
     if (!rightHanded) items.reverse();
-    const b = Math.max(46, Math.min(80 * u, btnZone.h - 2 * pad - 24, (btnZone.w - (items.length + 1) * pad - 24) / items.length));
+    const b = Math.max(44, Math.min(80 * u, btnZone.h - 2 * pad - 20, (btnZone.w - (items.length + 1) * pad - 24) / items.length));
     const rowW = items.length * b + (items.length - 1) * pad;
     const bx = btnZone.x + (btnZone.w - rowW) / 2;
     const by = btnZone.y + (btnZone.h - b) / 2;
@@ -270,8 +270,8 @@ export class TouchUI {
 
     // pause sits in the middle of the deck
     const ps = Math.max(40, Math.min(52 * u, center.w - 2 * pad, center.h - 2 * pad));
-    this.place(this.btn.pause, center.x + (center.w - ps) / 2, center.y + (center.h - ps) / 2 + 8, ps, ps);
-    this.place(this.logo, center.x, center.y + 12, center.w, 16);
+    this.place(this.btn.pause, center.x + (center.w - ps) / 2, center.y + (center.h - ps) / 2 + 6, ps, ps);
+    this.place(this.logo, center.x, center.y + 8, center.w, 16);
     this.btn.pause.style.setProperty("--bs", `${ps}px`);
 
     // menu buttons: BACK on the left, the arrows on the right

@@ -5,9 +5,9 @@ import { VIEW_H, VIEW_W } from "../game/config";
  *
  * The game sits in its frame at the top, as big as it can be while leaving room for the control deck
  * underneath (stick on one side, buttons on the other, pause in the middle). Whatever height is left
- * over goes to the deck. The scale is counted in device pixels (k / dpr), so a 1.5x scale on a 2x
- * screen still gives every sprite pixel a whole number of device pixels and stays sharp. On screens
- * too small for that, the game shrinks a little (never below MIN_SCALE) rather than losing its deck.
+ * over goes to the deck, which is kept small. The scale prefers a whole number of device pixels per
+ * sprite pixel (k / dpr), which is the sharpest, unless a finer scale makes the game clearly bigger.
+ * On screens too small, the game shrinks a little (never below MIN_SCALE) rather than losing its deck.
  */
 export interface Rect {
   x: number;
@@ -40,7 +40,7 @@ export const FRAME = 18;
 export const TOP = 6;
 export const GAP = 6;
 /** The deck is never made shorter than this (at control size 1), unless the screen is tiny. */
-export const DECK_MIN = 150;
+export const DECK_MIN = 110;
 export const MIN_SCALE = 0.6;
 const NO_INSETS: Insets = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -67,9 +67,12 @@ export function computeLayout(
 
   const availW = w - 2 * FRAME;
   const availH = h - TOP - GAP - 2 * FRAME - deckMin;
-  const scale =
-    bestScale(availW, availH, dpr) ||
-    Math.max(MIN_SCALE, Math.min(1, availW / VIEW_W, availH / VIEW_H));
+  // A whole number of device pixels per sprite pixel is the crispest, but if a finer scale (steps of
+  // 0.05) makes the game 12% or more bigger, the bigger game wins: the deck stays small.
+  const fit = Math.min(availW / VIEW_W, availH / VIEW_H);
+  const loose = Math.floor(fit * 20 + 1e-6) / 20;
+  const crisp = bestScale(availW, availH, dpr);
+  const scale = crisp >= 1 && crisp >= loose * 0.88 ? crisp : Math.max(MIN_SCALE, loose);
 
   const cw = VIEW_W * scale;
   const ch = VIEW_H * scale;
