@@ -25,7 +25,13 @@ const SIZE_MUL = { 1: 0.85, 2: 1, 3: 1.2 } as const;
 const OPACITY = { 1: 0.3, 2: 0.5, 3: 0.7, 4: 0.9 } as const;
 
 const CSS = `
-body.touch #frame{position:absolute;padding:0;border:0;box-shadow:none;background:none}
+body.touch #frame{position:absolute}
+body.touch,body.touch html{background:#1e120a}
+html:has(body.touch){background:#1e120a}
+body.touch{background-image:linear-gradient(rgba(255,233,176,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,233,176,.035) 1px,transparent 1px);background-size:20px 20px}
+#touch .deck{position:absolute;box-sizing:border-box;pointer-events:none;background:linear-gradient(#2a1a10,#1a0f08);
+  border-top:4px solid #6b4423;box-shadow:0 -4px 0 #1a0f08,0 -12px 28px rgba(0,0,0,.55)}
+#touch .zone.pad{border:3px solid rgba(107,68,35,.95);border-radius:18px;background:rgba(0,0,0,.28)}
 html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none;--op:.7;font:bold 14px "Courier New",monospace}
 #touch[hidden]{display:none}
@@ -58,6 +64,7 @@ export class TouchUI {
   private root!: HTMLDivElement;
   private rotate!: HTMLDivElement;
   private probe!: HTMLDivElement;
+  private deck!: HTMLDivElement;
   private stickZone!: HTMLDivElement;
   private base!: HTMLDivElement;
   private knob!: HTMLDivElement;
@@ -165,8 +172,9 @@ export class TouchUI {
     const frame = this.canvas.parentElement;
     if (frame) {
       const snap = (v: number): number => Math.round(v * dpr) / dpr;
-      frame.style.left = `${snap(c.x)}px`;
-      frame.style.top = `${snap(c.y)}px`;
+      // the frame (10 px padding + 4 px border, as on the desktop) wraps the picture
+      frame.style.left = `${snap(c.x - 14)}px`;
+      frame.style.top = `${snap(c.y - 14)}px`;
     }
     this.root.style.setProperty("--op", String(OPACITY[s.controlOpacity]));
     this.rotate.hidden = !this.portrait;
@@ -196,60 +204,46 @@ export class TouchUI {
     if (!this.layout) return;
     const s = this.settings();
     const u = SIZE_MUL[s.controlSize];
-    const { left, right } = this.layout;
+    const { left, right, center, deck } = this.layout;
+    this.place(this.deck, deck.x, deck.y, deck.w, deck.h);
     // Right-handed: stick on the left. Left-handed: swapped.
-    const stickZone = s.handedness === "right" ? left : right;
-    const btnZone = s.handedness === "right" ? right : left;
-    const backZone = s.handedness === "right" ? left : right;
-    const arrowZone = s.handedness === "right" ? right : left;
-    this.place(this.stickZone, stickZone.x, stickZone.y, stickZone.w, stickZone.h);
-    this.stick.radius = 56 * u;
-    this.stick.floating = s.controlScheme === "float";
-
+    const rightHanded = s.handedness === "right";
+    const stickZone = rightHanded ? left : right;
+    const btnZone = rightHanded ? right : left;
     const pad = 10 * u;
-    const bigMax = 120 * u;
-    const short = btnZone.h < btnZone.w * 0.55; // a band under the game
-    const topStrip = short ? 40 * u : 0;
-    const pauseSize = 46 * u;
-    // pause: top corner of the button area
-    this.place(this.btn.pause, btnZone.x + btnZone.w - pad - pauseSize, btnZone.y + pad, pauseSize, pauseSize);
-    const one = s.digMode === "one";
-    const count = one ? 2 : 3; // buttons in a row when short
-    if (short) {
-      const b = Math.max(40, Math.min(bigMax, btnZone.h - 2 * pad - topStrip, (btnZone.w - (count + 1) * pad) / count));
-      const y = btnZone.y + btnZone.h - pad - b;
-      let x = btnZone.x + btnZone.w - pad - b;
-      this.place(this.btn.tool, x, y, b, b);
-      if (one) {
-        x -= pad + b;
-        this.place(this.btn.dig, x, y, b, b);
-      } else {
-        x -= pad + b;
-        this.place(this.btn.digR, x, y, b, b);
-        x -= pad + b;
-        this.place(this.btn.digL, x, y, b, b);
-      }
-    } else {
-      const b = Math.max(44, Math.min(bigMax, (btnZone.w - 3 * pad) / 2, btnZone.h * 0.3));
-      const y = btnZone.y + btnZone.h - pad - b;
-      const x0 = btnZone.x + pad;
-      const x1 = btnZone.x + btnZone.w - pad - b;
-      const wide = x1 + b - x0;
-      if (one) this.place(this.btn.dig, x0, y, wide, b);
-      else {
-        this.place(this.btn.digL, x0, y, b, b);
-        this.place(this.btn.digR, x1, y, b, b);
-      }
-      this.place(this.btn.tool, x0, y - pad - b * 0.85, wide, b * 0.85);
-    }
 
-    // menu buttons
-    const mb = Math.max(48, Math.min(96 * u, arrowZone.h - 2 * pad, (arrowZone.w - 3 * pad) / 2));
-    const my = arrowZone.y + arrowZone.h - pad - mb;
-    this.place(this.btn.right, arrowZone.x + arrowZone.w - pad - mb, my, mb, mb);
-    this.place(this.btn.left, arrowZone.x + arrowZone.w - 2 * (pad + mb), my, mb, mb);
-    const bw = Math.min(backZone.w - 2 * pad, 130 * u);
-    this.place(this.btn.back, backZone.x + pad, backZone.y + backZone.h - pad - mb, bw, mb);
+    // The stick lives in a square pad of its own: the thumb cannot wander over the rest of the screen.
+    const size = Math.max(90, Math.min(stickZone.h - 2 * pad, stickZone.w - 2 * pad, 240 * u));
+    const px = stickZone.x + (stickZone.w - size) / 2;
+    const py = stickZone.y + (stickZone.h - size) / 2;
+    this.place(this.stickZone, px, py, size, size);
+    this.stick.radius = size * 0.3;
+    this.stick.floating = s.controlScheme === "float";
+    const half = this.stick.radius * 1.2; // half the ring's diameter
+    this.stick.bounds = { x0: px + half, y0: py + half, x1: px + size - half, y1: py + size - half };
+
+    // Buttons in one row, the busiest (TOOL) at the outer edge under the thumb.
+    const one = s.digMode === "one";
+    const items: HTMLElement[] = one
+      ? [this.btn.dig, this.btn.tool]
+      : [this.btn.digL, this.btn.digR, this.btn.tool];
+    if (!rightHanded) items.reverse();
+    const b = Math.max(44, Math.min(120 * u, btnZone.h - 2 * pad, (btnZone.w - (items.length + 1) * pad) / items.length));
+    const rowW = items.length * b + (items.length - 1) * pad;
+    const bx = btnZone.x + (btnZone.w - rowW) / 2;
+    const by = btnZone.y + (btnZone.h - b) / 2;
+    items.forEach((el, i) => this.place(el, bx + i * (b + pad), by, b, b));
+
+    // pause sits in the middle of the deck
+    const ps = Math.max(44, Math.min(56 * u, center.w - 2 * pad, center.h - 2 * pad));
+    this.place(this.btn.pause, center.x + (center.w - ps) / 2, center.y + (center.h - ps) / 2, ps, ps);
+
+    // menu buttons: BACK on the left, the arrows on the right
+    const mb = Math.max(48, Math.min(96 * u, left.h - 2 * pad));
+    const my = left.y + (left.h - mb) / 2;
+    this.place(this.btn.back, left.x + pad, my, Math.min(left.w - 2 * pad, 130 * u), mb);
+    this.place(this.btn.right, right.x + right.w - pad - mb, my, mb, mb);
+    this.place(this.btn.left, right.x + right.w - 2 * (pad + mb), my, mb, mb);
     this.show();
   }
 
@@ -287,12 +281,14 @@ export class TouchUI {
     this.root = document.createElement("div");
     this.root.id = "touch";
     this.stickZone = document.createElement("div");
-    this.stickZone.className = "zone";
+    this.stickZone.className = "zone pad";
     this.base = document.createElement("div");
     this.base.className = "base";
     this.knob = document.createElement("div");
     this.knob.className = "knob";
-    this.root.append(this.stickZone, this.base, this.knob);
+    this.deck = document.createElement("div");
+    this.deck.className = "deck";
+    this.root.append(this.deck, this.stickZone, this.base, this.knob);
 
     const make = (id: keyof TouchUI["btn"], label: string): HTMLButtonElement => {
       const b = document.createElement("button");
@@ -386,7 +382,7 @@ export class TouchUI {
 
   private fixedCentre(): { x: number; y: number } {
     const r = this.stickZone.getBoundingClientRect();
-    return { x: r.left + r.width / 2, y: r.top + r.height * 0.58 };
+    return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
   }
 
   /** Presses and releases the arrow keys so that they match `dir`. */
@@ -404,7 +400,6 @@ export class TouchUI {
   private updateStickVisual(): void {
     if (!this.built) return;
     const show = this.mode === "play";
-    const fixed = this.settings().controlScheme === "fixed";
     const r = this.stick.radius;
     const circle = (el: HTMLElement, cx: number, cy: number, d: number): void => {
       el.style.left = `${Math.round(cx - d / 2)}px`;
@@ -425,7 +420,7 @@ export class TouchUI {
     } else {
       // a faint ring shows where to put the thumb
       const zr = this.stickZone.getBoundingClientRect();
-      const c = fixed ? this.fixedCentre() : { x: zr.left + zr.width / 2, y: zr.top + zr.height * 0.58 };
+      const c = { x: zr.left + zr.width / 2, y: zr.top + zr.height / 2 };
       circle(this.base, c.x, c.y, r * 2.4);
       circle(this.knob, c.x, c.y, r * 0.9);
     }

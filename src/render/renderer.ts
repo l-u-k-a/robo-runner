@@ -115,6 +115,8 @@ export class Renderer {
 
   /** Touch layouts size the canvas themselves (see `TouchUI`); null means the normal desktop sizing. */
   fitProvider?: () => { w: number; h: number } | null;
+  /** Touch layout: the stats strip sits under the playfield instead of above it. */
+  hudBottom = false;
   /** Touch devices: hints say "TAP" instead of "PRESS ENTER". */
   touchText = false;
   /** Where the menu rows were drawn this frame (game pixels), so a tap can pick a row. */
@@ -209,12 +211,17 @@ export class Renderer {
     g.save();
     g.fillStyle = "#000";
     g.fillRect(0, 0, VIEW_W, VIEW_H);
-    this.drawHud(world, hud);
+    if (this.hudBottom) {
+      g.save();
+      g.translate(0, ROWS * TILE);
+      this.drawHud(world, hud);
+      g.restore();
+    } else this.drawHud(world, hud);
     const sx =
       this.shake > 0 ? Math.round((Math.random() - 0.5) * this.shake * 6) : 0;
     const sy =
       this.shake > 0 ? Math.round((Math.random() - 0.5) * this.shake * 6) : 0;
-    g.translate(sx, HUD_H + sy);
+    g.translate(sx, (this.hudBottom ? 0 : HUD_H) + sy);
     g.beginPath();
     g.rect(-sx, -sy, VIEW_W, ROWS * TILE);
     g.clip();
@@ -734,10 +741,12 @@ export class Renderer {
 
   private drawHud(world: World, hud: HudInfo): void {
     const g = this.g;
+    // the notes that sit at the foot of the playfield: relative to the strip when it is at the bottom
+    const noteY = this.hudBottom ? -14 : VIEW_H - 14;
     g.fillStyle = "#1a0f08";
     g.fillRect(0, 0, VIEW_W, HUD_H);
     g.fillStyle = "#6b4423";
-    g.fillRect(0, HUD_H - 2, VIEW_W, 2);
+    g.fillRect(0, this.hudBottom ? 0 : HUD_H - 2, VIEW_W, 2);
     const score = String(hud.score + world.score).padStart(6, "0");
     this.text(`SCORE ${score}`, 8, 6);
     this.text(`LIVES ${"\u2665".repeat(hud.lives)}`, 150, 6, "#ff6b6b");
@@ -770,7 +779,7 @@ export class Renderer {
       this.text(
         `SMOKE SHIELD ${world.invulnT.toFixed(0)}s`,
         8,
-        VIEW_H - 14,
+        noteY,
         "#cfd3d8",
       );
     const flags = [
@@ -781,7 +790,7 @@ export class Renderer {
       this.text(
         `DEBUG: ${flags.join(" ")}`,
         VIEW_W - 8,
-        VIEW_H - 14,
+        noteY,
         "#ff9a1f",
         "right",
       );
@@ -1214,7 +1223,7 @@ export class Renderer {
     const w = Math.max(...lines.map((l) => l.length)) * 6 + 24;
     const h = lines.length * 12 + 8;
     const x = Math.round((VIEW_W - w) / 2);
-    const y = HUD_H + 4;
+    const y = (this.hudBottom ? 0 : HUD_H) + 4;
     g.fillStyle = "rgba(10, 6, 2, 0.84)";
     g.fillRect(x, y, w, h);
     g.strokeStyle = "#ffd23a";
@@ -1232,7 +1241,7 @@ export class Renderer {
     if (arrowAtExit && world) {
       const { x: ex, y: ey } = world.level.exit;
       const ax = ex * TILE + TILE / 2;
-      const ay = HUD_H + ey * TILE - 8 + Math.round(Math.sin(time * 6) * 2);
+      const ay = (this.hudBottom ? 0 : HUD_H) + ey * TILE - 8 + Math.round(Math.sin(time * 6) * 2);
       g.fillStyle = "#7aff3a";
       g.beginPath();
       g.moveTo(ax - 6, ay - 8);

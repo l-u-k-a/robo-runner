@@ -154,7 +154,7 @@ export function tutorialStep(f: TutorialFacts, touch = false): TutorialStep {
     return {
       id: "move",
       lines: touch
-        ? ["MOVE: drag on the left side.", "Drag up or down on a ladder to climb."]
+        ? ["MOVE: drag the stick in the pad.", "Drag up or down on a ladder to climb."]
         : ["MOVE: arrow keys or A / D.", "Climb ladders with UP / DOWN."],
     };
   if (f.digs < 1)

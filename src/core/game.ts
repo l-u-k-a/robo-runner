@@ -155,7 +155,10 @@ export class Game {
     this.touch = new TouchUI(canvas, this.input, () => this.settings, {
       facing: () => this.world?.hero.facing ?? 1,
       onTap: (x, y) => this.onTap(x, y),
-      onLayout: () => this.renderer.fit(),
+      onLayout: () => {
+        this.renderer.hudBottom = this.touch.enabled;
+        this.renderer.fit();
+      },
     });
     this.renderer.fitProvider = () => this.touch.fitSize();
     // Tablets get the touch layout straight away; a first finger touch also switches it on.
