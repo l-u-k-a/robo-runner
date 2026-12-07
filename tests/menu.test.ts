@@ -43,14 +43,25 @@ describe("settings", () => {
 
   it("round-trips and clamps volume", () => {
     const s = store();
-    saveSettings({ music: false, sfx: true, musicVolume: 8, golden: true }, s);
-    expect(loadSettings(s)).toEqual({
+    const custom = {
+      ...DEFAULT_SETTINGS,
       music: false,
-      sfx: true,
       musicVolume: 8,
       golden: true,
-    });
+      controlScheme: "fixed" as const,
+      digMode: "one" as const,
+      handedness: "left" as const,
+      controlSize: 3 as const,
+      controlOpacity: 1 as const,
+      haptics: false,
+    };
+    saveSettings(custom, s);
+    expect(loadSettings(s)).toEqual(custom);
     expect(loadSettings(store('{"musicVolume":99}')).musicVolume).toBe(10);
     expect(clampVolume(-3)).toBe(0);
+  });
+  it("falls back to defaults for invalid touch settings", () => {
+    const bad = '{"controlScheme":"x","digMode":3,"handedness":"up","controlSize":9,"controlOpacity":0,"haptics":"y"}';
+    expect(loadSettings(store(bad))).toEqual(DEFAULT_SETTINGS);
   });
 });

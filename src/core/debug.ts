@@ -23,6 +23,9 @@ export interface DebugActions {
   setSfx(on: boolean): void;
   setMusic(on: boolean): void;
   /** The golden robot skin as currently drawn, and a way to force it on or off. */
+  /** The tablet touch layout (stick, buttons) on or off, for trying it on a desktop. */
+  isTouch(): boolean;
+  setTouch(on: boolean): void;
   isGolden(): boolean;
   setGolden(on: boolean): void;
   levelNames: string[];
@@ -46,6 +49,7 @@ export class DebugPanel {
   private sfxBox: HTMLInputElement;
   private musicBox: HTMLInputElement;
   private goldenBox: HTMLInputElement;
+  private touchBox: HTMLInputElement;
 
   constructor(private actions: DebugActions) {
     this.root = document.createElement("div");
@@ -106,7 +110,14 @@ export class DebugPanel {
       false,
     );
     this.goldenBox = golden.querySelector("input")!;
-    this.root.append(sfx, music, golden);
+    const touch = this.checkbox(
+      "Touch controls",
+      actions.isTouch(),
+      (v) => actions.setTouch(v),
+      false,
+    );
+    this.touchBox = touch.querySelector("input")!;
+    this.root.append(sfx, music, golden, touch);
 
     this.select = document.createElement("select");
     this.select.setAttribute("aria-label", "Jump to level");
@@ -186,6 +197,7 @@ export class DebugPanel {
     this.sfxBox.checked = this.actions.isSfxOn();
     this.musicBox.checked = this.actions.isMusicOn();
     this.goldenBox.checked = this.actions.isGolden();
+    this.touchBox.checked = this.actions.isTouch();
     if (!this.root.hidden)
       this.select.value = String(this.actions.currentLevel());
   }

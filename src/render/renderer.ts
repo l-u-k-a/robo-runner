@@ -113,8 +113,20 @@ export class Renderer {
     return this.reduceMotion ? 3.7 : time;
   }
 
+  /** Touch layouts size the canvas themselves (see `TouchUI`); null means the normal desktop sizing. */
+  fitProvider?: () => { w: number; h: number } | null;
+  /** Touch devices: hints say "TAP" instead of "PRESS ENTER". */
+  touchText = false;
+  /** Where the menu rows were drawn this frame (game pixels), so a tap can pick a row. */
+  menuGeom?: { top: number; step: number; count: number };
   /** Integer pixel scaling keeps the sprites crisp. */
   fit(): void {
+    const forced = this.fitProvider?.();
+    if (forced) {
+      this.canvas.style.width = `${forced.w}px`;
+      this.canvas.style.height = `${forced.h}px`;
+      return;
+    }
     const maxW = window.innerWidth - 60;
     const maxH = window.innerHeight - 60;
     const scale = Math.max(
@@ -139,6 +151,16 @@ export class Renderer {
     }
   }
 
+  /** Swaps keyboard wording for touch wording. */
+  private tx(s: string): string {
+    if (!this.touchText) return s;
+    return s
+      .replace("PRESS ENTER FOR NEXT LEVEL", "TAP FOR NEXT LEVEL")
+      .replace("PRESS ENTER", "TAP TO CONTINUE")
+      .replace("ENTER: SKIP", "TAP: SKIP")
+      .replace("PRESS ANY KEY OR CLICK FOR SOUND", "TAP FOR SOUND")
+      .replace(/^ARROWS move.*$/, "STICK move   DIG buttons   TOOL button   II pause");
+  }
   private text(
     s: string,
     x: number,
@@ -146,6 +168,7 @@ export class Renderer {
     color = "#ffe9b0",
     align: CanvasTextAlign = "left",
   ): void {
+    s = this.tx(s);
     const g = this.g;
     g.font = FONT;
     g.textBaseline = "top";
@@ -781,6 +804,7 @@ export class Renderer {
   ): void {
     const g = this.g;
     const L = menuLayout(items.length, top, bottom);
+    this.menuGeom = { top, step: L.step, count: items.length };
     items.forEach((label, i) => {
       const sel = i === index;
       const y = top + i * L.step;

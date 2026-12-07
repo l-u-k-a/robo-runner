@@ -92,3 +92,24 @@ describe("tips: tutorial steps", () => {
     }
   });
 });
+
+describe("tips: touch wording", () => {
+  it("tool cards say TAP TOOL instead of SPACE on touch", async () => {
+    const { toolTipLines } = await import("../src/core/tips");
+    for (const k of ALL_TOOLS) {
+      expect(toolTipLines(k, false)[0]).toMatch(/^Press SPACE/);
+      expect(toolTipLines(k, true)[0]).toMatch(/^Tap TOOL/);
+      expect(toolTipLines(k, true)).toHaveLength(TOOL_TIPS[k].lines.length);
+    }
+  });
+  it("the tutorial has touch lines of the same shape and no key names", () => {
+    const f = { travelled: 0, digs: 0, coins: 0, doorOpen: false };
+    for (const s of [f, { ...f, travelled: 5 }]) {
+      const keys = tutorialStep(s, false);
+      const touch = tutorialStep(s, true);
+      expect(touch.id).toBe(keys.id);
+      expect(touch.lines.join(" ")).not.toMatch(/arrow|Z digs|\bA \/ D\b/i);
+      for (const l of touch.lines) expect(l.length).toBeLessThanOrEqual(46);
+    }
+  });
+});
