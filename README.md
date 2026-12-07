@@ -17,7 +17,7 @@ npm run build      # type check + production build
 
 The title screen has Start Game, Options (music, sound fx, volume, golden robot; saved in the browser), Credits and Fullscreen. The pause menu offers the same Options and Credits, plus Resume and Exit to Title. After you have made progress it also offers Continue and Level Select, and after clearing the game, Endless Mode.
 
-Dev shortcuts: open `/?level=3` (add `&notips` to hide the tutorial and tool cards, `&exitanim=0.6&freeze` to hold the portal exit 0.6 s in) to jump straight into a level (add `&collect` to open the exit portal, `&pause` or `&pause=options` to open the pause menu, `&tool=bomb&use` to fire a tool), `/?ending` (or `ending=results`, `ending=credits`, plus `&at=7` to start that many seconds in) to preview the finale, and add `&debug` to open the debug panel on load. In game, press `` ` `` or F2 to toggle the panel. It can disable guards, make the hero invincible, switch sound effects and music on or off, jump to any level, restart the level and collect all gold.
+Dev shortcuts: open `/?level=3` (add `&touch` for the tablet controls) (add `&notips` to hide the tutorial and tool cards, `&exitanim=0.6&freeze` to hold the portal exit 0.6 s in) to jump straight into a level (add `&collect` to open the exit portal, `&pause` or `&pause=options` to open the pause menu, `&tool=bomb&use` to fire a tool), `/?ending` (or `ending=results`, `ending=credits`, plus `&at=7` to start that many seconds in) to preview the finale, and add `&debug` to open the debug panel on load. In game, press `` ` `` or F2 to toggle the panel. It can disable guards, make the hero invincible, switch sound effects and music on or off, jump to any level, restart the level and collect all gold.
 
 ## Living scenery
 
@@ -79,6 +79,16 @@ Static files in `public/` are copied to the site root on build: `favicon.svg`, `
 | F                        | Toggle fullscreen                                                                                                                                                   |
 | Enter                    | Start / continue / select in menus                                                                                                                                  |
 | Up / Down, Left / Right  | Navigate and adjust the title menu                                                                                                                                  |
+
+## Tablets and touch
+
+The game plays on iPad and Android tablets, in landscape (upright it shows a "Rotate your device" screen and pauses). Touch controls switch on by themselves on a touch device, or add `?touch` to the address to try them on a desktop (the debug panel has a toggle too).
+
+- **Stick** (left, or right if left-handed): drag to run and climb. It can start wherever the thumb lands ("floating", the default) or sit in a fixed pad. Up-right and similar diagonals work, which helps to line up with a ladder.
+- **Buttons:** DIG ◄ and DIG ► (or a single DIG that digs the way the robot faces), TOOL, and a small pause button. The menus have BACK and ◄ ► buttons; tap a menu item to choose it, tap left or right on the volume row to change it.
+- **Options** (touch only): stick type, one or two dig buttons, hand, control size and opacity, vibration (Android).
+- **Layout:** the game is drawn as large as fits with the controls beside or under it (never over the game unless the screen is small), and always in whole device pixels so the pixel art stays sharp.
+- Hints and tool cards say "TAP" instead of "PRESS ENTER", and the level 1 tutorial pulses the control it asks you to use. The game pauses when the app goes to the background.
 
 ## Rules
 
