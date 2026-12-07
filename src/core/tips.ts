@@ -113,6 +113,12 @@ export const TOOL_TIPS: Record<ToolKind, ToolTip> = {
   },
 };
 
+/** The card text, with "Press SPACE" turned into "Tap TOOL" on touch devices. */
+export function toolTipLines(kind: ToolKind, touch: boolean): string[] {
+  const lines = TOOL_TIPS[kind].lines;
+  return touch ? lines.map((l) => l.replace(/^Press SPACE/, "Tap TOOL")) : lines;
+}
+
 /** Tools in this level that the player has not met yet, in a fixed order. */
 export function newToolsIn(level: ParsedLevel, seen: TipsSeen): ToolKind[] {
   const here = new Set(level.items.map((i) => i.kind));
@@ -138,7 +144,7 @@ export interface TutorialStep {
 }
 
 /** The hint to show right now; the steps follow each other as the player does what they ask. */
-export function tutorialStep(f: TutorialFacts): TutorialStep {
+export function tutorialStep(f: TutorialFacts, touch = false): TutorialStep {
   if (f.doorOpen)
     return {
       id: "escape",
@@ -147,13 +153,17 @@ export function tutorialStep(f: TutorialFacts): TutorialStep {
   if (f.travelled < 3)
     return {
       id: "move",
-      lines: ["MOVE: arrow keys or A / D.", "Climb ladders with UP / DOWN."],
+      lines: touch
+        ? ["MOVE: drag on the left side.", "Drag up or down on a ladder to climb."]
+        : ["MOVE: arrow keys or A / D.", "Climb ladders with UP / DOWN."],
     };
   if (f.digs < 1)
     return {
       id: "dig",
       lines: [
-        "DIG: Z digs down-left, X digs down-right.",
+        touch
+          ? "DIG: tap DIG, next to where you stand."
+          : "DIG: Z digs down-left, X digs down-right.",
         "Guards fall in pits. Stay out of their reach!",
       ],
     };

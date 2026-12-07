@@ -23,6 +23,7 @@ import { ALL_TOOLS, DebugPanel, type DebugState } from "./debug";
 import { GameFlow, type GameMode } from "./flow";
 import { Input } from "./input";
 import { Accumulator } from "./loop";
+import { TouchUI } from "../ui/touchControls";
 import { canInstall, promptInstall } from "../pwa";
 import { Menu } from "./menu";
 import {
@@ -38,6 +39,7 @@ import {
   type Settings,
 } from "./settings";
 import {
+  toolTipLines,
   TOOL_TIPS,
   loadTips,
   newToolsIn,
@@ -119,6 +121,7 @@ export class Game {
   private last = 0;
 
   private debug: DebugPanel;
+  private touch!: TouchUI;
   private unlockHandler: (() => void) | null = null;
   private canvas: HTMLCanvasElement;
   private settings: Settings = loadSettings();
@@ -149,12 +152,33 @@ export class Game {
     this.canvas = canvas;
     this.renderer = new Renderer(canvas, assets);
     this.input.attach(window);
+    this.touch = new TouchUI(canvas, this.input, () => this.settings, {
+      facing: () => this.world?.hero.facing ?? 1,
+      onTap: (x, y) => this.onTap(x, y),
+      onLayout: () => this.renderer.fit(),
+    });
+    this.renderer.fitProvider = () => this.touch.fitSize();
+    // Tablets get the touch layout straight away; a first finger touch also switches it on.
+    if (
+      window.matchMedia?.("(pointer: coarse)").matches ||
+      new URLSearchParams(window.location.search).has("touch")
+    )
+      this.touch.setEnabled(true);
+    // A game in the background must not keep running under the player's thumbs.
+    document.addEventListener("visibilitychange", () => {
+      if (document.hidden && this.touch.enabled && this.flow.state === "playing") {
+        this.flow.togglePause();
+        this.openPause();
+      }
+    });
     this.menu.reset(this.mainEntries().length);
     this.debug = new DebugPanel({
       isSfxOn: () => this.settings.sfx,
       isMusicOn: () => this.settings.music,
       setSfx: (on) => this.changeSettings({ sfx: on }),
       setMusic: (on) => this.changeSettings({ music: on }),
+      isTouch: () => this.touch.enabled,
+      setTouch: (on) => this.touch.setEnabled(on),
       isGolden: () => this.goldenHero(),
       setGolden: (on) => (this.goldenOverride = on),
       levelNames: this.levels.map((l) => l.name),
@@ -196,6 +220,7 @@ export class Game {
     this.settings = { ...this.settings, ...patch };
     saveSettings(this.settings);
     this.applySettings();
+    this.touch.refresh();
   }
 
   private changeProgress(p: Progress): void {
@@ -250,12 +275,18 @@ export class Game {
     if (p.cleared) e.push({ id: "endless", label: "ENDLESS MODE" });
     e.push({ id: "options", label: "OPTIONS" });
     e.push({ id: "credits", label: "CREDITS" });
-    e.push({
-      id: "fullscreen",
-      label: `FULLSCREEN: ${document.fullscreenElement ? "ON" : "OFF"}`,
-    });
+    // Some tablet browsers cannot take a page fullscreen: do not offer what does nothing.
+    if (document.fullscreenEnabled !== false)
+      e.push({
+        id: "fullscreen",
+        label: `FULLSCREEN: ${document.fullscreenElement ? "ON" : "OFF"}`,
+      });
     if (canInstall()) e.push({ id: "install", label: "INSTALL APP" });
     return e;
+  }
+
+  private touchHint(keys: string, touch: string): string {
+    return this.input.mode === "touch" ? touch : keys;
   }
 
   private optionItems(): string[] {
@@ -265,6 +296,16 @@ export class Game {
       `SOUND FX: ${this.settings.sfx ? "ON" : "OFF"}`,
       `VOLUME ${"\u2588".repeat(v)}${"\u2591".repeat(MAX_VOLUME - v)}`,
       `GOLDEN ROBOT: ${this.progress.cleared ? (this.settings.golden ? "ON" : "OFF") : "LOCKED"}`,
+      ...(this.touch.enabled
+        ? [
+            `STICK: ${this.settings.controlScheme === "float" ? "FLOATING" : "FIXED PAD"}`,
+            `DIG BUTTONS: ${this.settings.digMode === "two" ? "TWO" : "ONE"}`,
+            `HANDED: ${this.settings.handedness.toUpperCase()}`,
+            `CONTROL SIZE: ${["", "SMALL", "MEDIUM", "LARGE"][this.settings.controlSize]}`,
+            `CONTROL OPACITY: ${this.settings.controlOpacity}/4`,
+            `VIBRATION: ${this.settings.haptics ? "ON" : "OFF"}`,
+          ]
+        : []),
       "BACK",
     ];
   }
@@ -290,7 +331,7 @@ export class Game {
         items: this.optionItems(),
         index: this.menu.index,
         soundBlocked: !this.sfx.running,
-        hint: "\u2191\u2193 SELECT   \u2190\u2192 ADJUST   ESC BACK",
+        hint: this.touchHint("\u2191\u2193 SELECT   \u2190\u2192 ADJUST   ESC BACK", "TAP TO CHANGE   VOLUME: TAP LEFT OR RIGHT"),
       };
     }
     if (this.screen === "select") {
@@ -299,7 +340,7 @@ export class Game {
         items: this.selectItems(),
         index: this.menu.index,
         soundBlocked: !this.sfx.running,
-        hint: "\u2190\u2192 LEVEL   PGUP/PGDN +-10   ENTER PLAY   ESC BACK",
+        hint: this.touchHint("\u2190\u2192 LEVEL   PGUP/PGDN +-10   ENTER PLAY   ESC BACK", "\u25C4 \u25BA CHOOSE A LEVEL   TAP TO PLAY"),
       };
     }
     return {
@@ -307,7 +348,7 @@ export class Game {
       items: this.mainEntries().map((e) => e.label),
       index: this.menu.index,
       soundBlocked: !this.sfx.running,
-      hint: "\u2191\u2193 SELECT   ENTER CONFIRM",
+      hint: this.touchHint("\u2191\u2193 SELECT   ENTER CONFIRM", "TAP AN ITEM"),
     };
   }
 
@@ -376,7 +417,7 @@ export class Game {
           break;
         case "options":
           this.screen = "options";
-          this.menu.reset(5);
+          this.menu.reset(this.optionItems().length);
           break;
         case "credits":
           this.screen = "credits";
@@ -459,10 +500,101 @@ export class Game {
         if ((ok || step) && this.progress.cleared)
           this.changeSettings({ golden: !s.golden });
         break;
+      case 4:
+      case 5:
+      case 6:
+      case 7:
+      case 8:
+      case 9:
+        if (this.touch.enabled && (ok || step)) this.changeTouchOption(this.menu.index, step || 1);
+        else if (ok) onBack();
+        break;
       default:
         if (ok) onBack();
     }
     if (ok || step) this.sfx.play("menu");
+  }
+
+  /** Cycles one of the touch options (rows 4 to 9 of the options list). */
+  private changeTouchOption(row: number, dir: number): void {
+    const s = this.settings;
+    const cycle = <T extends number>(v: T, max: number): T =>
+      (((v - 1 + dir + max) % max) + 1) as T;
+    switch (row) {
+      case 4:
+        this.changeSettings({ controlScheme: s.controlScheme === "float" ? "fixed" : "float" });
+        break;
+      case 5:
+        this.changeSettings({ digMode: s.digMode === "two" ? "one" : "two" });
+        break;
+      case 6:
+        this.changeSettings({ handedness: s.handedness === "right" ? "left" : "right" });
+        break;
+      case 7:
+        this.changeSettings({ controlSize: cycle(s.controlSize, 3) });
+        break;
+      case 8:
+        this.changeSettings({ controlOpacity: cycle(s.controlOpacity, 4) });
+        break;
+      case 9:
+        this.changeSettings({ haptics: !s.haptics });
+        break;
+    }
+  }
+
+  /** A tap or click on the picture: pick a menu row, or play the "confirm" key on banners and cards. */
+  private onTap(x: number, y: number): void {
+    const state = this.flow.state;
+    if (state === "playing") {
+      if (this.toolCards.length > 0) this.input.press("Enter");
+      return;
+    }
+    const g = this.renderer.menuGeom;
+    if (!g) {
+      this.input.press("Enter");
+      return;
+    }
+    const row = Math.floor((y - g.top + 3) / g.step);
+    if (row < 0 || row >= g.count) return;
+    const inPauseMenu = state === "paused" && this.pauseScreen === "menu";
+    (inPauseMenu ? this.pauseMenu : this.menu).index = row;
+    const options =
+      (state === "paused" && this.pauseScreen === "options") ||
+      (state === "title" && this.screen === "options");
+    // The volume row: the left half turns it down, the right half up.
+    if (options && row === 2) this.input.press(x < VIEW_W / 2 ? "ArrowLeft" : "ArrowRight");
+    else this.input.press("Enter");
+  }
+
+  /** Keeps the touch controls in step with the screen: which buttons show, what pulses, and portrait. */
+  private syncTouch(): void {
+    this.renderer.touchText = this.input.mode === "touch";
+    const t = this.touch;
+    if (!t.enabled) return;
+    const s = this.flow.state;
+    const playing = s === "playing" && this.toolCards.length === 0;
+    const subMenu = s === "paused" || (s === "title" && this.screen !== "main");
+    t.setMode(playing ? "play" : subMenu ? "menu" : "hidden");
+    let hint: "stick" | "dig" | null = null;
+    if (playing && this.exitT < 0 && this.tutorialOn && this.world) {
+      const id = this.tutorialId();
+      hint = id === "move" ? "stick" : id === "dig" ? "dig" : null;
+    }
+    t.highlight(hint);
+    // The game is landscape only: turning the tablet upright pauses it behind the rotate screen.
+    if (t.portrait && s === "playing") {
+      this.flow.togglePause();
+      this.openPause();
+    }
+  }
+
+  private tutorialId(): string {
+    return tutorialStep({
+      travelled: this.tut.travelled,
+      digs: this.tut.digs,
+      coins: this.tut.coins,
+      doorOpen: this.world?.doorOpen ?? false,
+    }).id;
   }
 
   // ---- pause menu ---------------------------------------------------------------
@@ -499,7 +631,7 @@ export class Game {
           break;
         case 1:
           this.pauseScreen = "options";
-          this.menu.reset(5);
+          this.menu.reset(this.optionItems().length);
           break;
         case 2:
           this.pauseScreen = "credits";
@@ -589,7 +721,7 @@ export class Game {
         this.openPause();
         if (pause === "options") {
           this.pauseScreen = "options";
-          this.menu.reset(5);
+          this.menu.reset(this.optionItems().length);
         }
       }
       // ?climb=0.2 shows a guard 0.2 s into climbing out of a pit; add &freeze to hold the frame.
@@ -782,6 +914,7 @@ export class Game {
     }
     if (inp.take("KeyF")) this.toggleFullscreen();
     this.disarmAudio();
+    this.syncTouch();
     this.updateMusic();
     const confirm = inp.take("Enter");
     if (
@@ -1079,6 +1212,7 @@ export class Game {
     this.canvas.dataset.audio = this.sfx.context?.state ?? "none";
     this.canvas.dataset.state = this.flow.state;
     const r = this.renderer;
+    r.menuGeom = undefined;
     r.goldenHero = this.goldenHero();
     const state = this.flow.state;
     if (state === "win") {
@@ -1114,7 +1248,7 @@ export class Game {
           "OPTIONS",
           this.optionItems(),
           this.menu.index,
-          "\u2191\u2193 SELECT   \u2190\u2192 ADJUST   ESC BACK",
+          this.touchHint("\u2191\u2193 SELECT   \u2190\u2192 ADJUST   ESC BACK", "TAP TO CHANGE   VOLUME: TAP LEFT OR RIGHT"),
           this.clock,
         );
       } else {
@@ -1122,7 +1256,7 @@ export class Game {
           "PAUSED",
           PAUSE_ITEMS,
           this.pauseMenu.index,
-          "\u2191\u2193 SELECT   ENTER CONFIRM   ESC RESUME",
+          this.touchHint("\u2191\u2193 SELECT   ENTER CONFIRM   ESC RESUME", "TAP AN ITEM   RESUME TO PLAY ON"),
           this.clock,
         );
       }
@@ -1137,22 +1271,24 @@ export class Game {
       );
     } else if (state === "playing" && this.toolCards.length > 0) {
       const kind = this.toolCards[0];
-      const tip = TOOL_TIPS[kind];
       r.drawToolCard(
         kind,
-        tip.title,
-        tip.lines,
+        TOOL_TIPS[kind].title,
+        toolTipLines(kind, this.input.mode === "touch"),
         this.toolCardTotal - this.toolCards.length,
         this.toolCardTotal,
         this.clock,
       );
     } else if (state === "playing" && this.exitT < 0 && this.tutorialOn) {
-      const step = tutorialStep({
-        travelled: this.tut.travelled,
-        digs: this.tut.digs,
-        coins: this.tut.coins,
-        doorOpen: this.world.doorOpen,
-      });
+      const step = tutorialStep(
+        {
+          travelled: this.tut.travelled,
+          digs: this.tut.digs,
+          coins: this.tut.coins,
+          doorOpen: this.world.doorOpen,
+        },
+        this.input.mode === "touch",
+      );
       r.drawHint(step.lines, this.clock, this.world, step.id === "escape");
     } else if (state !== "playing") {
       const extra =
