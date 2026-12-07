@@ -147,7 +147,7 @@ Design rules for tools: every effect must be bounded in time or area, must not b
 ## Touch controls (tablets)
 
 - **Plumbing:** the touch UI only presses and releases key codes on `Input` (`ArrowLeft/Right/Up/Down` from the stick, `KeyZ`/`KeyX` dig, `KeyC` tool, `KeyP` pause, `Escape` back), so game rules never know about touch. Anything that holds input must be released on pointer cancel, blur, hidden tab and rotation (`TouchUI.releaseAll`).
-- **Layout:** `computeLayout` (pure, tested) picks sides / below / overlay and counts the scale in device pixels. The canvas and its `#frame` are positioned by `TouchUI.relayout`; `Renderer.fit()` asks `fitProvider`.
+- **Layout:** `computeLayout` (pure, tested) puts the framed canvas at the top (scale counted in device pixels) and gives all the height left over to the control deck: stick pad, buttons, pause. In touch mode the stats strip is drawn under the playfield (`Renderer.hudBottom`; anything drawn at the HUD edge must respect it). The canvas and its `#frame` are positioned by `TouchUI.relayout`; `Renderer.fit()` asks `fitProvider`.
 - **Menus:** `Renderer.menuGeom` records the rows drawn this frame; `Game.onTap` maps a tap to a row (set cursor, press Enter; the volume row uses left/right halves). New menu screens must draw rows through `drawMenuItems` to be tappable.
 - **Wording:** strings with key names go through `Renderer.tx` (touch swaps) or `Game.touchHint`; tutorial and tool-card text take a `touch` flag. New hints need a touch variant.
 - **New touch option:** add it to `Settings` (default, validation, test in `tests/menu.test.ts`), the options list (`optionItems` rows 4 to 9, `changeTouchOption`) and `TouchUI.arrange` if it changes layout.

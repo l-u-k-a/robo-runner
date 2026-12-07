@@ -84,10 +84,10 @@ Static files in `public/` are copied to the site root on build: `favicon.svg`, `
 
 The game plays on iPad and Android tablets, in landscape (upright it shows a "Rotate your device" screen and pauses). Touch controls switch on by themselves on a touch device, or add `?touch` to the address to try them on a desktop (the debug panel has a toggle too).
 
-- **Stick** (left, or right if left-handed): drag to run and climb. It can start wherever the thumb lands ("floating", the default) or sit in a fixed pad. Up-right and similar diagonals work, which helps to line up with a ladder.
-- **Buttons:** DIG ◄ and DIG ► (or a single DIG that digs the way the robot faces), TOOL, and a small pause button. The menus have BACK and ◄ ► buttons; tap a menu item to choose it, tap left or right on the volume row to change it.
+- **Stick** (left, or right if left-handed): a square pad under the game. Drag inside it to run and climb; the ring and knob never leave the pad. By default the ring is fixed in the middle; "floating" lets it start under the thumb, still inside the pad. Diagonals work (up-right and so on), which helps to line up with a ladder.
+- **Buttons:** DIG ◄ and DIG ► (or a single DIG that digs the way the robot faces) and TOOL on the other side, pause in the middle. In menus the deck shows BACK and ◄ ►; tap a menu item to choose it, tap left or right on the volume row to change it.
 - **Options** (touch only): stick type, one or two dig buttons, hand, control size and opacity, vibration (Android).
-- **Layout:** the game is drawn as large as fits with the controls beside or under it (never over the game unless the screen is small), and always in whole device pixels so the pixel art stays sharp.
+- **Layout:** the game sits in its frame at the top, as large as fits (in whole device pixels, so the pixel art stays sharp), with the score and stats strip right under it. Everything under the frame is the control deck.
 - Hints and tool cards say "TAP" instead of "PRESS ENTER", and the level 1 tutorial pulses the control it asks you to use. The game pauses when the app goes to the background.
 
 ## Rules
