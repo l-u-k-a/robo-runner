@@ -71,6 +71,7 @@ describe("layout", () => {
     [1366, 1024, 2],
     [1920, 1200, 1],
     [1024, 526, 1],
+    [1024, 480, 1],
   ])("%ix%i @%ix: the framed game is on top and the deck fills the rest", (w, h, dpr) => {
     const l = computeLayout(w, h, dpr, 1);
     expect(l.canvas.x).toBeGreaterThanOrEqual(FRAME - 0.01);
@@ -83,18 +84,24 @@ describe("layout", () => {
     // three zones side by side, not overlapping
     expect(l.left.x + l.left.w).toBeLessThanOrEqual(l.center.x + 0.01);
     expect(l.center.x + l.center.w).toBeLessThanOrEqual(l.right.x + 0.01);
-    if (l.scale >= 1) expect(l.scale * dpr).toBeCloseTo(Math.round(l.scale * dpr));
   });
   it("leaves the deck at least its minimum height where the screen allows", () => {
     for (const [w, h] of [[1180, 820], [1024, 768], [1366, 1024], [1280, 800]]) {
       expect(computeLayout(w, h, 2, 1).deck.h).toBeGreaterThanOrEqual(DECK_MIN - 0.01);
     }
   });
-  it("makes the game as big as possible: the 16:10 iPad gets 1.5x", () => {
-    expect(computeLayout(1180, 820, 2).scale).toBe(1.5);
+  it("keeps the deck small: the 16:10 iPad gets a game of about 1.9x and a deck near the minimum", () => {
+    const l = computeLayout(1180, 820, 2);
+    expect(l.scale).toBeGreaterThan(1.8);
+    expect(l.deck.h).toBeLessThan(DECK_MIN * 1.25);
+  });
+  it("prefers a whole number of device pixels when the finer scale is barely bigger", () => {
+    // 1.0 fits exactly at dpr 1 (availW / 560 = 1.0): no reason to go finer
+    const l = computeLayout(560 + 2 * FRAME, 6 + 6 + 2 * FRAME + 344 + DECK_MIN, 1);
+    expect(l.scale).toBe(1);
   });
   it("a short screen shrinks the game a little instead of losing the deck", () => {
-    const l = computeLayout(1024, 526, 1);
+    const l = computeLayout(1024, 480, 1);
     expect(l.scale).toBeLessThan(1);
     expect(l.scale).toBeGreaterThanOrEqual(MIN_SCALE);
     expect(l.deck.h).toBeGreaterThan(100);

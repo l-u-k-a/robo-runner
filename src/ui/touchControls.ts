@@ -29,23 +29,50 @@ body.touch #frame{position:absolute}
 body.touch,body.touch html{background:#1e120a}
 html:has(body.touch){background:#1e120a}
 body.touch{background-image:linear-gradient(rgba(255,233,176,.035) 1px,transparent 1px),linear-gradient(90deg,rgba(255,233,176,.035) 1px,transparent 1px);background-size:20px 20px}
-#touch .deck{position:absolute;box-sizing:border-box;pointer-events:none;background:linear-gradient(#2a1a10,#1a0f08);
-  border-top:4px solid #6b4423;box-shadow:0 -4px 0 #1a0f08,0 -12px 28px rgba(0,0,0,.55)}
-#touch .zone.pad{border:3px solid rgba(107,68,35,.95);border-radius:18px;background:rgba(0,0,0,.28)}
+#touch .deck{position:absolute;box-sizing:border-box;pointer-events:none;
+  background:
+    radial-gradient(circle at 14px 14px,#e0b878 0 2px,#7a5530 2px 4px,#2a1608 4px 5px,transparent 5px) top left/100% 100% no-repeat,
+    radial-gradient(circle at calc(100% - 14px) 14px,#e0b878 0 2px,#7a5530 2px 4px,#2a1608 4px 5px,transparent 5px) top left/100% 100% no-repeat,
+    radial-gradient(circle at 14px calc(100% - 14px),#e0b878 0 2px,#7a5530 2px 4px,#2a1608 4px 5px,transparent 5px) top left/100% 100% no-repeat,
+    radial-gradient(circle at calc(100% - 14px) calc(100% - 14px),#e0b878 0 2px,#7a5530 2px 4px,#2a1608 4px 5px,transparent 5px) top left/100% 100% no-repeat,
+    repeating-linear-gradient(0deg,rgba(255,233,176,.035) 0 2px,transparent 2px 6px),
+    linear-gradient(#3a2414,#22140a 40%,#170d06);
+  border-top:4px solid #a8743a;
+  box-shadow:inset 0 3px 0 #5a3a1e,inset 0 -3px 0 #0c0603,0 -4px 0 #1a0f08,0 -14px 30px rgba(0,0,0,.6)}
+#touch .logo{position:absolute;pointer-events:none;text-align:center;letter-spacing:3px;font-size:11px;color:#6a4a2a;
+  text-shadow:0 1px 0 #0c0603,0 -1px 0 rgba(255,233,176,.12)}
+#touch .tray{position:absolute;box-sizing:border-box;pointer-events:none;border-radius:16px;
+  background:linear-gradient(#0e0804,#1c1008);border:3px solid #4a2e18;
+  box-shadow:inset 0 5px 10px rgba(0,0,0,.75),0 1px 0 rgba(255,233,176,.18)}
+#touch .tray[hidden]{display:none}
+#touch .zone.pad{border:3px solid #4a2e18;border-radius:22px;
+  background:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100' preserveAspectRatio='none' fill='%236a4a2a'><path d='M50 5l6 8H44zM50 95l6-8H44zM5 50l8-6v12zM95 50l-8-6v12z'/></svg>") center/100% 100% no-repeat,
+    radial-gradient(circle at 50% 50%,#0c0603 0 38%,#1c1008 72%,#2a1a0e);
+  box-shadow:inset 0 6px 14px rgba(0,0,0,.8),0 1px 0 rgba(255,233,176,.18)}
 html,body{touch-action:none;overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 #touch{position:fixed;inset:0;z-index:5;pointer-events:none;--op:.7;font:bold 14px "Courier New",monospace}
 #touch[hidden]{display:none}
 #touch .zone,#touch .btn{position:absolute;box-sizing:border-box;touch-action:none}
 #touch .zone{pointer-events:auto}
-#touch .btn{pointer-events:auto;display:flex;align-items:center;justify-content:center;text-align:center;line-height:1.1;
-  font:inherit;color:#ffe9b0;background:rgba(26,15,8,var(--op));border:3px solid #6b4423;border-radius:10px;
-  box-shadow:inset 0 0 0 2px rgba(255,233,176,.15);cursor:pointer}
-#touch .btn.on{background:#6b4423;border-color:#ffd23a;color:#fff}
+#touch .btn{pointer-events:auto;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;line-height:1;
+  font:inherit;color:#fff2d8;cursor:pointer;border:3px solid #2a1608;border-radius:50%;
+  background:radial-gradient(circle at 35% 28%,#ffb070,#e0642a 45%,#a8380f);
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #4a1a06,0 7px 8px rgba(0,0,0,.6);
+  text-shadow:0 2px 0 rgba(0,0,0,.45)}
+#touch .btn .g{font-size:calc(var(--bs,64px)*.36);margin-bottom:2px}
+#touch .btn .c{font-size:calc(var(--bs,64px)*.17);letter-spacing:1px}
+#touch .btn.tool{background:radial-gradient(circle at 35% 28%,#9af0c8,#2fb584 45%,#17694c);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -4px 0 rgba(0,0,0,.25),0 5px 0 #0a3a28,0 7px 8px rgba(0,0,0,.6)}
+#touch .btn.small,#touch .btn.wide{border-radius:12px;background:linear-gradient(#8a8a96,#4a4a58);color:#fff;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -3px 0 rgba(0,0,0,.3),0 4px 0 #1c1c26,0 6px 8px rgba(0,0,0,.6)}
+#touch .btn.nav{border-radius:14px;background:radial-gradient(circle at 35% 28%,#ffe9a0,#d09a20 55%,#7a5010);color:#2a1608;text-shadow:none;
+  box-shadow:inset 0 3px 0 rgba(255,255,255,.45),inset 0 -4px 0 rgba(0,0,0,.2),0 5px 0 #3a2408,0 7px 8px rgba(0,0,0,.6)}
+#touch .btn.on{transform:translateY(4px);filter:brightness(1.18);box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -2px 0 rgba(0,0,0,.25),0 1px 0 #2a1608}
 #touch .btn[hidden],#touch .zone[hidden]{display:none}
 #touch .base,#touch .knob{position:absolute;border-radius:50%;pointer-events:none;box-sizing:border-box}
-#touch .base{border:3px solid rgba(255,233,176,calc(var(--op)*.8));background:rgba(26,15,8,calc(var(--op)*.45))}
-#touch .base.idle{opacity:.55}
-#touch .knob{background:rgba(255,210,58,calc(var(--op)*.9));border:3px solid #6b4423}
+#touch .base{border:3px solid #c8a060;background:radial-gradient(circle,rgba(0,0,0,.2),rgba(200,160,96,.12));box-shadow:0 0 0 3px #2a1608,inset 0 0 12px rgba(0,0,0,.6)}
+#touch .base.idle{opacity:.8}
+#touch .knob{background:radial-gradient(circle at 35% 30%,#fff2b0,#e0a824 50%,#7a5010);border:3px solid #2a1608;box-shadow:0 5px 0 #3a2408,0 8px 8px rgba(0,0,0,.6)}
 #touch .pulse{animation:pulse .7s ease-in-out infinite alternate}
 @keyframes pulse{from{box-shadow:0 0 0 0 rgba(255,210,58,.0)}to{box-shadow:0 0 0 8px rgba(255,210,58,.7)}}
 #rotate{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;
@@ -65,6 +92,8 @@ export class TouchUI {
   private rotate!: HTMLDivElement;
   private probe!: HTMLDivElement;
   private deck!: HTMLDivElement;
+  private tray!: HTMLDivElement;
+  private logo!: HTMLDivElement;
   private stickZone!: HTMLDivElement;
   private base!: HTMLDivElement;
   private knob!: HTMLDivElement;
@@ -213,7 +242,7 @@ export class TouchUI {
     const pad = 10 * u;
 
     // The stick lives in a square pad of its own: the thumb cannot wander over the rest of the screen.
-    const size = Math.max(90, Math.min(stickZone.h - 2 * pad, stickZone.w - 2 * pad, 240 * u));
+    const size = Math.max(70, Math.min(stickZone.h - 2 * pad, stickZone.w - 2 * pad, 210 * u));
     const px = stickZone.x + (stickZone.w - size) / 2;
     const py = stickZone.y + (stickZone.h - size) / 2;
     this.place(this.stickZone, px, py, size, size);
@@ -228,20 +257,27 @@ export class TouchUI {
       ? [this.btn.dig, this.btn.tool]
       : [this.btn.digL, this.btn.digR, this.btn.tool];
     if (!rightHanded) items.reverse();
-    const b = Math.max(44, Math.min(120 * u, btnZone.h - 2 * pad, (btnZone.w - (items.length + 1) * pad) / items.length));
+    const b = Math.max(44, Math.min(80 * u, btnZone.h - 2 * pad - 20, (btnZone.w - (items.length + 1) * pad - 24) / items.length));
     const rowW = items.length * b + (items.length - 1) * pad;
     const bx = btnZone.x + (btnZone.w - rowW) / 2;
     const by = btnZone.y + (btnZone.h - b) / 2;
-    items.forEach((el, i) => this.place(el, bx + i * (b + pad), by, b, b));
+    items.forEach((el, i) => {
+      this.place(el, bx + i * (b + pad), by, b, b);
+      el.style.setProperty("--bs", `${b}px`);
+    });
+    // a recessed tray under the buttons
+    this.place(this.tray, bx - 14, by - 12, rowW + 28, b + 28);
 
     // pause sits in the middle of the deck
-    const ps = Math.max(44, Math.min(56 * u, center.w - 2 * pad, center.h - 2 * pad));
-    this.place(this.btn.pause, center.x + (center.w - ps) / 2, center.y + (center.h - ps) / 2, ps, ps);
+    const ps = Math.max(40, Math.min(52 * u, center.w - 2 * pad, center.h - 2 * pad));
+    this.place(this.btn.pause, center.x + (center.w - ps) / 2, center.y + (center.h - ps) / 2 + 6, ps, ps);
+    this.place(this.logo, center.x, center.y + 8, center.w, 16);
+    this.btn.pause.style.setProperty("--bs", `${ps}px`);
 
     // menu buttons: BACK on the left, the arrows on the right
-    const mb = Math.max(48, Math.min(96 * u, left.h - 2 * pad));
+    const mb = Math.max(46, Math.min(72 * u, left.h - 2 * pad));
     const my = left.y + (left.h - mb) / 2;
-    this.place(this.btn.back, left.x + pad, my, Math.min(left.w - 2 * pad, 130 * u), mb);
+    this.place(this.btn.back, left.x + pad, my, Math.min(left.w - 2 * pad, 120 * u), mb);
     this.place(this.btn.right, right.x + right.w - pad - mb, my, mb, mb);
     this.place(this.btn.left, right.x + right.w - 2 * (pad + mb), my, mb, mb);
     this.show();
@@ -253,6 +289,7 @@ export class TouchUI {
     const menu = this.mode === "menu";
     const one = this.settings().digMode === "one";
     this.stickZone.hidden = !play;
+    this.tray.hidden = !play;
     this.btn.tool.hidden = !play;
     this.btn.pause.hidden = !play;
     this.btn.dig.hidden = !(play && one);
@@ -288,26 +325,37 @@ export class TouchUI {
     this.knob.className = "knob";
     this.deck = document.createElement("div");
     this.deck.className = "deck";
-    this.root.append(this.deck, this.stickZone, this.base, this.knob);
+    this.tray = document.createElement("div");
+    this.tray.className = "tray";
+    this.logo = document.createElement("div");
+    this.logo.className = "logo";
+    this.logo.textContent = "ROBO RUNNER";
+    this.root.append(this.deck, this.logo, this.tray, this.stickZone, this.base, this.knob);
 
-    const make = (id: keyof TouchUI["btn"], label: string): HTMLButtonElement => {
+    const make = (
+      id: keyof TouchUI["btn"],
+      glyph: string,
+      caption: string,
+      cls: string,
+      label: string,
+    ): HTMLButtonElement => {
       const b = document.createElement("button");
       b.type = "button";
-      b.className = "btn";
-      b.textContent = label;
+      b.className = `btn ${cls}`;
+      b.innerHTML = `<span class="g">${glyph}</span>${caption ? `<span class="c">${caption}</span>` : ""}`;
       b.setAttribute("aria-label", label);
       this.btn[id] = b;
       this.root.append(b);
       return b;
     };
-    this.hold(make("digL", "DIG \u25C4"), () => "KeyZ");
-    this.hold(make("digR", "DIG \u25BA"), () => "KeyX");
-    this.hold(make("dig", "DIG"), () => (this.hooks.facing() < 0 ? "KeyZ" : "KeyX"));
-    this.hold(make("tool", "TOOL"), () => "KeyC");
-    this.hold(make("pause", "II"), () => "KeyP");
-    this.hold(make("back", "BACK"), () => "Escape");
-    this.hold(make("left", "\u25C4"), () => "ArrowLeft");
-    this.hold(make("right", "\u25BA"), () => "ArrowRight");
+    this.hold(make("digL", "\u25C4", "DIG", "dig", "Dig left"), () => "KeyZ");
+    this.hold(make("digR", "\u25BA", "DIG", "dig", "Dig right"), () => "KeyX");
+    this.hold(make("dig", "\u25C4\u25BA", "DIG", "dig", "Dig"), () => (this.hooks.facing() < 0 ? "KeyZ" : "KeyX"));
+    this.hold(make("tool", "\u2726", "TOOL", "tool", "Use tool"), () => "KeyC");
+    this.hold(make("pause", "II", "", "small", "Pause"), () => "KeyP");
+    this.hold(make("back", "BACK", "", "wide", "Back"), () => "Escape");
+    this.hold(make("left", "\u25C4", "", "nav", "Left"), () => "ArrowLeft");
+    this.hold(make("right", "\u25BA", "", "nav", "Right"), () => "ArrowRight");
 
     this.bindStick();
     document.body.append(this.root);

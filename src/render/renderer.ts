@@ -848,7 +848,7 @@ export class Renderer {
     this.dim(0.84);
     this.bigText(title, VIEW_W / 2, 52, 30, "#ffe9b0");
     this.drawMenuItems(items, index, 110, time, VIEW_H - 40);
-    this.text(hint, VIEW_W / 2, VIEW_H - 24, "#7be88a", "center");
+    this.text(hint, VIEW_W / 2, (this.hudBottom ? ROWS * TILE : VIEW_H) - 24, "#7be88a", "center");
   }
 
   drawTitle(time: number, view: TitleView): void {
