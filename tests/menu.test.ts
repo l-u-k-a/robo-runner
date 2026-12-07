@@ -48,7 +48,7 @@ describe("settings", () => {
       music: false,
       musicVolume: 8,
       golden: true,
-      controlScheme: "fixed" as const,
+      controlScheme: "float" as const,
       digMode: "one" as const,
       handedness: "left" as const,
       controlSize: 3 as const,

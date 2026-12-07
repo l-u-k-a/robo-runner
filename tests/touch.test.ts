@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CONTROL_BAND, CONTROL_SIDE, bestScale, computeLayout } from "../src/core/layout";
+import { DECK_MIN, FRAME, MIN_SCALE, bestScale, computeLayout } from "../src/core/layout";
 import { DEAD_ZONE, NO_DIR, Stick, stickDirection } from "../src/core/touch";
 import { VIEW_H, VIEW_W } from "../src/game/config";
 
@@ -45,12 +45,24 @@ describe("Stick", () => {
   });
 });
 
+describe("Stick bounds", () => {
+  it("a floating stick never puts its centre outside its pad, even when dragged far", () => {
+    const s = new Stick(40, true);
+    s.bounds = { x0: 100, y0: 100, x1: 200, y1: 200 };
+    s.down(30, 300); // lands outside: the centre is pulled to the pad
+    expect(s.ox).toBe(100);
+    expect(s.oy).toBe(200);
+    s.move(900, 900);
+    expect(s.ox).toBeLessThanOrEqual(200);
+    expect(s.oy).toBeLessThanOrEqual(200);
+  });
+});
+
 describe("layout", () => {
   it("scales in device pixels so sprites stay sharp", () => {
-    expect(bestScale(900, 700, 2) * 2).toBe(Math.floor(bestScale(900, 700, 2) * 2));
     expect(bestScale(840, 516, 2)).toBe(1.5);
     expect(bestScale(839, 516, 2)).toBe(1.0); // 1.5 does not fit: next is 1.0 (0.5 steps)
-    expect(bestScale(500, 300, 1)).toBe(0); // smaller than 1x: not playable here
+    expect(bestScale(500, 300, 1)).toBe(0); // smaller than 1x: not a whole-pixel fit
   });
   it.each([
     [1180, 820, 2],
@@ -58,30 +70,37 @@ describe("layout", () => {
     [1024, 768, 2],
     [1366, 1024, 2],
     [1920, 1200, 1],
-    [900, 500, 2],
-  ])("%ix%i @%ix: the game fits on screen and the controls do not overlap it (unless overlay)", (w, h, dpr) => {
+    [1024, 526, 1],
+  ])("%ix%i @%ix: the framed game is on top and the deck fills the rest", (w, h, dpr) => {
     const l = computeLayout(w, h, dpr, 1);
-    expect(l.canvas.x).toBeGreaterThanOrEqual(0);
-    expect(l.canvas.y).toBeGreaterThanOrEqual(0);
-    expect(l.canvas.x + l.canvas.w).toBeLessThanOrEqual(w + 0.01);
-    expect(l.canvas.y + l.canvas.h).toBeLessThanOrEqual(h + 0.01);
+    expect(l.canvas.x).toBeGreaterThanOrEqual(FRAME - 0.01);
+    expect(l.canvas.x + l.canvas.w).toBeLessThanOrEqual(w - FRAME + 0.01);
     expect(l.canvas.w).toBeCloseTo(VIEW_W * l.scale);
     expect(l.canvas.h).toBeCloseTo(VIEW_H * l.scale);
-    if (l.mode === "sides") {
-      expect(l.left.w).toBeGreaterThanOrEqual(CONTROL_SIDE - 0.01);
-      expect(l.right.w).toBeGreaterThanOrEqual(CONTROL_SIDE - 0.01);
+    // the deck starts below the frame and ends at the bottom of the screen
+    expect(l.deck.y).toBeGreaterThanOrEqual(l.canvas.y + l.canvas.h + FRAME - 0.01);
+    expect(l.deck.y + l.deck.h).toBeCloseTo(h);
+    // three zones side by side, not overlapping
+    expect(l.left.x + l.left.w).toBeLessThanOrEqual(l.center.x + 0.01);
+    expect(l.center.x + l.center.w).toBeLessThanOrEqual(l.right.x + 0.01);
+    if (l.scale >= 1) expect(l.scale * dpr).toBeCloseTo(Math.round(l.scale * dpr));
+  });
+  it("leaves the deck at least its minimum height where the screen allows", () => {
+    for (const [w, h] of [[1180, 820], [1024, 768], [1366, 1024], [1280, 800]]) {
+      expect(computeLayout(w, h, 2, 1).deck.h).toBeGreaterThanOrEqual(DECK_MIN - 0.01);
     }
-    if (l.mode === "below") expect(l.left.h).toBeGreaterThanOrEqual(CONTROL_BAND - 0.01);
   });
-  it("picks sides on a wide tablet and below on a 4:3 one", () => {
-    expect(computeLayout(1280, 800, 2).mode).toBe("sides");
-    expect(computeLayout(1024, 768, 2).mode).toBe("below");
+  it("makes the game as big as possible: the 16:10 iPad gets 1.5x", () => {
+    expect(computeLayout(1180, 820, 2).scale).toBe(1.5);
   });
-  it("falls back to overlay when the screen is small", () => {
-    expect(computeLayout(700, 400, 2).mode).toBe("overlay");
+  it("a short screen shrinks the game a little instead of losing the deck", () => {
+    const l = computeLayout(1024, 526, 1);
+    expect(l.scale).toBeLessThan(1);
+    expect(l.scale).toBeGreaterThanOrEqual(MIN_SCALE);
+    expect(l.deck.h).toBeGreaterThan(100);
   });
   it("respects the safe-area insets", () => {
     const l = computeLayout(1180, 820, 2, 1, { top: 0, right: 0, bottom: 20, left: 0 });
-    expect(l.canvas.y + l.canvas.h).toBeLessThanOrEqual(800.01);
+    expect(l.deck.y + l.deck.h).toBeCloseTo(800);
   });
 });

@@ -24,7 +24,7 @@ export const DEFAULT_SETTINGS: Settings = {
   sfx: true,
   musicVolume: 5,
   golden: false,
-  controlScheme: "float",
+  controlScheme: "fixed",
   digMode: "two",
   handedness: "right",
   controlSize: 2,
@@ -55,7 +55,7 @@ export function loadSettings(store?: ReadStore): Settings {
           : DEFAULT_SETTINGS.musicVolume,
       golden:
         typeof p.golden === "boolean" ? p.golden : DEFAULT_SETTINGS.golden,
-      controlScheme: p.controlScheme === "fixed" ? "fixed" : "float",
+      controlScheme: p.controlScheme === "float" ? "float" : "fixed",
       digMode: p.digMode === "one" ? "one" : "two",
       handedness: p.handedness === "left" ? "left" : "right",
       controlSize: p.controlSize === 1 || p.controlSize === 3 ? p.controlSize : 2,

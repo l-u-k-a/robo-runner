@@ -35,6 +35,8 @@ export class Stick {
   y = 0;
   active = false;
   dir: Dir = NO_DIR;
+  /** Where the centre may be (a floating stick stays inside its pad). */
+  bounds: { x0: number; y0: number; x1: number; y1: number } | null = null;
   constructor(
     /** Radius in CSS pixels. */
     public radius: number,
@@ -49,7 +51,15 @@ export class Stick {
     this.x = x;
     this.y = y;
     this.dir = NO_DIR;
+    this.clampOrigin();
     return this.move(x, y);
+  }
+
+  private clampOrigin(): void {
+    const b = this.bounds;
+    if (!b) return;
+    this.ox = Math.min(b.x1, Math.max(b.x0, this.ox));
+    this.oy = Math.min(b.y1, Math.max(b.y0, this.oy));
   }
 
   move(x: number, y: number): Dir {
@@ -64,6 +74,7 @@ export class Stick {
         const k = (d - max) / d;
         this.ox += (x - this.ox) * k;
         this.oy += (y - this.oy) * k;
+        this.clampOrigin();
       }
     }
     this.dir = stickDirection(x - this.ox, y - this.oy, this.radius, this.dir);
